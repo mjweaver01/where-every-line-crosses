@@ -1,0 +1,7 @@
+{
+  "name": "where-every-line-crosses",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node src/build.mjs" },
+  "devDependencies": { "three": "0.185.1" }
+}
