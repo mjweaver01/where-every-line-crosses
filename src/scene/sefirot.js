@@ -1,5 +1,6 @@
 // The tree of the Kabbalah: ten lights, the sefirot, and the twenty-two paths between them, as Jewish mystics have drawn
-// it since the Middle Ages. It hangs among the whispers as a picture of its own. Light runs down it from the Crown.
+// it since the Middle Ages. Light runs down it from the Crown. It is drawn to the measure of the ladder in strand.js, so
+// that the two can lie one over the other.
 import * as THREE from 'three';
 import { NOISE } from './glsl.js';
 import { mat, set, lines } from './kit.js';
@@ -26,11 +27,14 @@ export function sefirot(scene, { ratio }) {
   const cut = .27, seg = PATHS.map(([a, b]) => { const p = at(a), q = at(b), d = Math.hypot(q[0] - p[0], q[1] - p[1]), m = k => p.map((x, j) => x + (q[j] - x) * k / d); return [m(cut), m(d - cut), (4 - TEN[a][1]) / 4 * .8 + .05, (4 - TEN[b][1]) / 4 * .8 + .05, .5, 1]; });
   const lights = new THREE.Points(g, mat(LIGHT_V, LIGHT_F, { grow: { value: 0 }, size: { value: .25 }, alpha: { value: 0 } }, { depthTest: false })), paths = [[.030, .34, -1], [.014, 1.1, 0]].map(([width, , head]) => { const m = lines(seg, ratio, { col: '#c9d6ff', width, cap: 0, minW: .8, maxW: 6, power: 1.3, order: 7 }); m.material.depthTest = false; set(m, 'head', head); return m; });
   lights.frustumCulled = false; lights.renderOrder = 7.2; root.add(...paths, lights);
+  root.scale.setScalar(.98); const wp = new THREE.Vector3();
   return {
-    root,
-    frame(a, t, cam) {
+    /** where the name of a light is written: over the Crown, under the others on the middle line, and beside those at the sides */
+    by: i => root.localToWorld(wp.set(TEN[i][0], TEN[i][1] - 2 + (i ? TEN[i][0] ? 0 : -.4 : .4), 0)),
+    /** me: 1 while the ladder lies over it, when it has to stand still */
+    frame(a, me, t) {
       root.visible = a > .004; if (!root.visible) return;
-      root.quaternion.copy(cam.quaternion); root.rotateY(.32 * Math.sin(t * .35)); set(lights, 'grow', a); set(lights, 'alpha', Math.min(1, a * 1.6));
+      root.rotation.y = .3 * Math.sin(t * .35) * (1 - me); root.updateMatrixWorld(); set(lights, 'grow', a); set(lights, 'alpha', Math.min(1, a * 1.6));
       paths.forEach((m, i) => { set(m, 'reveal', a * 1.1); set(m, 'alpha', (i ? .9 : .22) * a); if (i) set(m, 'head', (t * .16) % 1); });
     }
   };

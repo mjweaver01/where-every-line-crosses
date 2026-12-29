@@ -8,14 +8,14 @@ const hz = n => STEP[n.slice(0, -1)] * 2 ** (n.at(-1) - 4) * 261.333, up = 'C4 D
 // each planet: its tune, its notes in the last chord, seconds to a note, how loud, where from left to right, when it reaches the chord, and how much of it is heard along the page
 const PLANETS = [
   // under the Earth alone, Saturn only holds its lowest note
-  { tune: 'G2 A2 B2 A2', last: 'G2', alone: 'G2', beat: 5.2, loud: .30, pan: -.45, joins: 5.1, heard: [[0, .75], [3, .75], [3.3, .55], [4.6, .6], [5, 1]] },            // Saturn
-  { tune: 'G2 A2 Bb2 A2', last: 'C3', beat: 3.9, loud: .27, pan: .4, joins: 5.15, heard: [[1.6, 0], [2.1, 1], [2.9, 1], [3.2, 0], [4.5, 0], [5, 1]] },    // Jupiter
-  { tune: 'F3 G3 A3 Bb3 C4 Bb3 A3 G3', last: 'G3', beat: 1.55, loud: .17, pan: -.2, joins: 5.2, heard: [[1.9, 0], [2.25, 1], [2.9, 1], [3.2, 0], [4.3, 0], [4.9, 1]] }, // Mars
-  { tune: 'G4 Ab4', last: 'G4', beat: 2.6, loud: .13, pan: 0, joins: 5.25, heard: [[0, .9], [3, .9], [3.3, .7], [5, 1]] },                               // Earth
-  { tune: 'E5', last: 'E5', beat: 4.4, loud: .085, pan: .25, joins: 5.3, heard: [[1.75, 0], [2.2, 1], [2.9, 1], [3.2, .25], [4.4, .25], [5, 1]] },         // Venus
-  { tune: up.join(' '), last: 'G4 C5 E5 C5', beat: .46, loud: .075, pan: -.3, joins: 5.35, heard: [[2, 0], [2.4, 1], [2.9, 1], [3.15, 0], [4.5, 0], [5, .9]] }, // Mercury
+  { tune: 'G2 A2 B2 A2', last: 'G2', alone: 'G2', beat: 5.2, loud: .30, pan: -.45, joins: 9.1, heard: [[0, .75], [3, .75], [3.3, .55], [8.6, .6], [9, 1]] },            // Saturn
+  { tune: 'G2 A2 Bb2 A2', last: 'C3', beat: 3.9, loud: .27, pan: .4, joins: 9.15, heard: [[1.6, 0], [2.1, 1], [2.9, 1], [3.2, 0], [8.5, 0], [9, 1]] },    // Jupiter
+  { tune: 'F3 G3 A3 Bb3 C4 Bb3 A3 G3', last: 'G3', beat: 1.55, loud: .17, pan: -.2, joins: 9.2, heard: [[1.9, 0], [2.25, 1], [2.9, 1], [3.2, 0], [8.3, 0], [8.9, 1]] }, // Mars
+  { tune: 'G4 Ab4', last: 'G4', beat: 2.6, loud: .13, pan: 0, joins: 9.25, heard: [[0, .9], [3, .9], [3.3, .7], [9, 1]] },                               // Earth
+  { tune: 'E5', last: 'E5', beat: 4.4, loud: .085, pan: .25, joins: 9.3, heard: [[1.75, 0], [2.2, 1], [2.9, 1], [3.2, .25], [8.4, .25], [9, 1]] },         // Venus
+  { tune: up.join(' '), last: 'G4 C5 E5 C5', beat: .46, loud: .075, pan: -.3, joins: 9.35, heard: [[2, 0], [2.4, 1], [2.9, 1], [3.15, 0], [8.5, 0], [9, .9]] }, // Mercury
 ].map(p => ({ ...p, tune: p.tune.split(' ').map(hz), last: p.last.split(' ').map(hz), alone: p.alone?.split(' ').map(hz), heard: track(p.heard) }));
-const whole = track([[5.05, .8], [5.6, 1], [7.4, .9], [8, .6]]);
+const whole = track([[9.05, .8], [9.6, 1], [11.4, .9], [12, .6]]);
 
 // All six voices in one audio context. plan(now, s) writes the notes for the next moment, for the place s on the page.
 export function choir(ctx, small) {
@@ -51,7 +51,7 @@ export function choir(ctx, small) {
 export function music(place, small) {
   const Kind = globalThis.AudioContext || globalThis.webkitAudioContext; if (!Kind) return null;
   let ctx, six, timer = 0, rest = 0, on = false;
-  const beat = () => { if (ctx.state === 'running') six.plan(ctx.currentTime + .05, clamp(place(), 0, 8)); };
+  const beat = () => { if (ctx.state === 'running') six.plan(ctx.currentTime + .05, clamp(place(), 0, 12)); };
   const volume = (v, t) => { six.all.gain.cancelScheduledValues(ctx.currentTime); six.all.gain.setTargetAtTime(v, ctx.currentTime, t); };
   document.addEventListener('visibilitychange', () => { if (on) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {

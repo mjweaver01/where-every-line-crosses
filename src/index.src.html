@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Where every line crosses</title>
-<meta name="description" content="A scroll-through 3D presentation of a homily in seven ideas, drawn with three.js. Lines of light trace the five regular solids, Kepler's nested planets, scattered whispers and Ezekiel's wheels, then cross at a wooden cross on a hill at dawn and end in a golden cube. Scroll, drag to look around, or use the arrow keys. Also: sermon site, visual essay, sacred geometry.">
+<meta name="description" content="A scroll-through 3D presentation of a homily in eleven parts, drawn with three.js. Lines of light trace the five regular solids, Kepler's nested planets, a strand of DNA, the Kabbalah tree, Ezekiel's wheels and the burning bush, then cross at a wooden cross on a hill at dawn and end in a golden cube. Scroll, drag to look around, or use the arrow keys. Also: sermon site, visual essay, sacred geometry.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+French+Canon:ital@0;1&display=swap">
@@ -21,8 +21,8 @@ body{margin:0;color:var(--ink);font:400 18.5px/1.5 var(--text);overflow-x:clip;t
 #labels .low{margin-top:20px;font-size:15px}
 main{position:relative;z-index:2}
 main section{position:relative;height:210vh}
-#s0{height:150vh}#s2{height:270vh}#s4{height:440vh}#s3{height:290vh}#s7{height:300vh}#s5{height:350vh}
-#s5,#s6{--veil:38 12 38}#s7,#last{--veil:9 32 84}
+#s0{height:150vh}#s2{height:270vh}#s3{height:250vh}#s4{height:430vh}#s5{height:540vh}#s6{height:230vh}#s7{height:460vh}#s8{height:580vh}#s9{height:350vh}#s11{height:300vh}
+#s9,#s10{--veil:38 12 38}#s11,#last{--veil:9 32 84}
 .stick{position:sticky;top:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 .words{position:relative;width:min(100%,27.5rem)}
 #s0 .words{width:min(100%,38rem)}#s0 p{max-width:27rem}
@@ -43,14 +43,13 @@ blockquote cite{display:block;margin-top:8px;font:400 16px/1.4 var(--text);opaci
 a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3px}
 /* the five whispers hang in the picture, and each one opens a panel */
 #whispers{list-style:none;margin:0;padding:0}
-#whispers .more{display:none}
+.more{display:none}
 #whispers .voice{padding:0;border:0;background:none;color:inherit;font:italic 400 21px/1.2 var(--head);cursor:pointer;text-decoration:underline dotted 1px rgb(243 241 255/.5);text-underline-offset:4px}
 #whispers .voice:hover{text-decoration-style:solid;text-decoration-color:currentColor}
 .live #whispers{height:0}
 .live #whispers span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .live #whispers .voice{position:fixed;left:0;top:0;opacity:0;visibility:hidden;width:max-content;max-width:calc(min(12em,16vw) + 12px);min-height:44px;padding:5px 6px;text-align:center;color:var(--night);text-shadow:0 0 10px rgb(6 8 34/.9),0 0 3px rgb(6 8 34/.7)}
 .live .voice q{quotes:none}
-.live #whispers .tree{max-width:none;padding-bottom:4px;font-size:19px;white-space:nowrap}
 #said .ten{display:block;width:min(100%,290px);height:auto;max-height:46vh;margin:0 auto}#said .ten+p{margin-top:14px}#said p+p{margin-top:12px}
 .tap{font-size:16px;opacity:.86}
 #said{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:16px;border:0;background:none;color:var(--night)}
@@ -64,7 +63,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3p
 .live .verse{position:fixed;left:var(--mid,67vw);bottom:20px;translate:-50% 0;width:min(23em,44vw);margin:0;text-align:center;text-wrap:balance;font:italic 400 24px/1.25 var(--head);opacity:0;pointer-events:none;text-shadow:0 0 8px rgb(6 8 34/.9)}
 /* a soft dark ground keeps the lines of light, and the pale morning sea, from showing through the letters */
 .live .verse::before{content:"";position:absolute;z-index:-1;inset:-28px -90px -34px;background:no-repeat radial-gradient(closest-side,rgb(var(--veil)/.8),rgb(var(--veil)/.72) 40%,rgb(var(--veil)/.5) 62%,rgb(var(--veil)/.2) 82%,rgb(var(--veil)/0))}
-.whole{white-space:nowrap}
+.whole{white-space:nowrap}.lord{font-variant-caps:small-caps}
+/* a part with more than one thing to read: its leaves lie one over the other, and the page turns them as it scrolls */
+.live .leaves{display:grid}.live .leaf{grid-area:1/1;opacity:0}.flat .leaf+.leaf{margin-top:34px}
+.ask{min-height:44px;text-align:left;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted 1px rgb(243 241 255/.6);text-underline-offset:4px}.ask:hover{text-decoration-style:solid}
+#labels .base{font-size:19px;font-weight:700}#labels .gold{color:#ffd9a0}
 .verse cite{display:block;margin-top:3px;font:400 16.5px/1.3 var(--text)}
 #last{height:100vh;height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 #last p{font:italic 400 clamp(29px,3.3vw,46px)/1.17 var(--head);width:min(100%,12.5em);margin:0;text-wrap:balance;position:relative}
@@ -88,11 +91,13 @@ footer a{color:#a01030;text-underline-offset:3px}
 footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:500}
 .still{display:none}
 /* a wide pane shows words beside the picture; a tall one shows them under it */
-@media (max-width:820px) and (max-aspect-ratio:4/3),(max-aspect-ratio:21/20){
+@media (max-width:820px) and (max-aspect-ratio:4/3),(max-aspect-ratio:5/4){
   .stick,#last{align-items:end;padding-bottom:max(66px,8vh)}
   .words,#s0 .words{width:min(100%,34rem)}
   /* the shade behind the words reaches the sides of the screen and no further, and has no hard edge when it scrolls */
-  .live .words::before,.live #last p::before{inset:-80px calc(-1*max(6vw,20px)) calc(-1*max(66px,8vh));background:repeat-x linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.66) 110px,rgb(var(--veil)/.8) calc(100% - 110px),rgb(var(--veil)/.45))}
+  .live .words::before,.live #last p::before{inset:-80px -100vw calc(-1*max(66px,8vh)) calc(-1*max(6vw,20px));background:repeat-x linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.66) 110px,rgb(var(--veil)/.8) calc(100% - 110px),rgb(var(--veil)/.45))}
+  /* here the picture goes on behind the words */
+  .live :is(#s4,#s5) .words::before{background:repeat-x linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.84) 100px,rgb(var(--veil)/.92) 180px,rgb(var(--veil)/.92) calc(100% - 60px),rgb(var(--veil)/.7))}
   .words,#last p{max-width:100%}.words::before{width:auto}
   body{font-size:17.5px;line-height:1.42}h1{font-size:clamp(46px,12.4vw,76px)}h2{font-size:clamp(33px,8.4vw,46px)}
   p{margin-top:12px}blockquote{margin-top:16px;font-size:20px}
@@ -100,14 +105,19 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   .live .verse{left:50%;bottom:auto;top:12px;width:min(21em,calc(100vw - 28px));font-size:18px;line-height:1.2}.verse cite{font-size:15px;margin-top:1px}
   .live .verse::before{inset:-12px -50vw -34px;background:repeat-x linear-gradient(rgb(var(--veil)/.74),rgb(var(--veil)/.6) 55%,rgb(var(--veil)/0))}
   footer>div{grid-template-columns:minmax(0,1fr)}
-  #rail{display:none}#controls{display:flex;gap:22px}
+  .tap{margin-top:4px}#rail{display:none}#controls{display:flex;gap:22px}
 }
 @media (max-height:760px) and (max-width:820px) and (max-aspect-ratio:4/3){#whispers .voice{font-size:16px}}
 @media (max-width:340px){#whispers .voice{font-size:15px}}
 @media (max-height:720px) and (max-width:820px){body{font-size:16.5px}h2{font-size:31px}blockquote{font-size:18px;margin-top:12px}p{margin-top:9px}}
+/* on the smallest phones the picture has the whole space over the words to itself */
+@media (max-height:600px) and (max-width:820px) and (max-aspect-ratio:4/3){body{font-size:15.5px;line-height:1.36}h2{font-size:26px}blockquote{font-size:17px}.live .verse.spare{display:none}}
+@media (max-height:640px){#rail a{height:32px}}
 @media (max-height:640px) and (min-width:821px){body{font-size:17px}h2{font-size:38px}p{margin-top:12px}blockquote{margin-top:14px;font-size:20px}}
 /* where lines pass behind the words, a deeper shade */
-@media (min-aspect-ratio:21/20) and (min-width:821px){.live :is(#s0,#s3) .words::before{background:no-repeat radial-gradient(closest-side,rgb(var(--veil)/.86),rgb(var(--veil)/.7) 60%,rgb(var(--veil)/0))}}
+@media (min-aspect-ratio:5/4) and (min-width:821px){.live :is(#s0,#s3) .words::before{background:no-repeat radial-gradient(closest-side,rgb(var(--veil)/.86),rgb(var(--veil)/.7) 60%,rgb(var(--veil)/0))}}
+/* a narrow window that still has them side by side */
+@media (min-aspect-ratio:5/4) and (min-width:821px) and (max-width:1260px){.words,#s0 .words{max-width:38vw}h1{font-size:54px}h2{font-size:38px}}
 /* a phone on its side: words and picture stay side by side */
 @media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#whispers .voice{font-size:15px}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}.live .verse{font-size:17px;bottom:10px}.verse cite{font-size:14px}}
 /* no 3D here: the same story in still drawings */
@@ -119,8 +129,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 .name{display:none}.flat .name{display:block;width:150px;height:auto;margin:0 0 6px}
 .flat .verse{font:italic 400 21px/1.3 var(--head)}
 .flat #whispers li{margin-top:10px}.flat #whispers span{display:block;font-size:16px;opacity:.86}.flat #whispers .voice{display:block;white-space:normal;padding-top:8px!important;font-size:20px;min-height:44px;text-align:left;transform:none!important;opacity:1!important;visibility:visible!important}
-.flat #s3 .stick{--bg:#070b30}.flat #s4 .stick{--bg:#231b52}.flat #s5 .stick{--bg:#6d2f58}.flat #s6 .stick{--bg:#7d3a62}
-.flat #s7 .stick,.flat #last{--bg:#ffe6d6;--ink:var(--dark)}.flat #s7,.flat #last{color:var(--dark)}.flat #last{height:auto}
+.flat :is(#s3,#s4,#s5) .stick{--bg:#070b30}.flat :is(#s6,#s7) .stick{--bg:#231b52}.flat #s8 .stick{--bg:#2a1030}.flat #s9 .stick{--bg:#6d2f58}.flat #s10 .stick{--bg:#7d3a62}
+.flat #s11 .stick,.flat #last{--bg:#ffe6d6;--ink:var(--dark)}.flat #s11,.flat #last{color:var(--dark)}.flat #last{height:auto}
 @media (max-width:820px){.flat .stick{grid-template-columns:minmax(0,1fr)}.flat .still{order:-1;max-width:380px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -135,7 +145,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>Every true thing anyone has ever found is a whisper of one Word. Follow the whispers far enough, and they all cross at one place.</p>
   <a class="down" href="#s1">Follow the line</a>
   <p class="hint">Scroll to go on. Drag to look around.</p>
-  <p class="verse" data-at="-2 -1 .5 .64">“For of him, and through him, and to him, are all things.”<cite>Romans 11:36</cite></p>
+  <p class="verse" data-at="-2 -1 0.5 0.64">“For of him, and through him, and to him, are all things.”<cite>Romans 11:36</cite></p>
 </div><!--art0--></div></section>
 
 <section id="s1"><div class="stick"><div class="words">
@@ -156,7 +166,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <section id="s3"><div class="stick"><div class="words">
   <h2>How small a whisper</h2>
   <p>Job calls all of creation a whisper of God. Paul finds an altar in Athens to a God nobody there can name, and he quotes the Greeks’ own poets back to them.</p>
-  <p>It comes from everywhere: from the stars, from the prophets, from the strand coiled in every cell. And none of it, by itself, has arrived.</p>
+  <p>It comes from everywhere: from the stars, from the prophets, from the strand coiled in every cell. And none of it, by itself, has arrived. Lean in close to two of them.</p>
   <blockquote>“Lo, these are parts of his ways: but how little a portion is heard of him?”<cite>Job 26:14</cite></blockquote>
   <p class="tap">Open a whisper to see where it comes from.</p>
   <ul id="whispers">
@@ -170,43 +180,114 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
       <div class="more"><blockquote>“Their line is gone out through all the earth, and their words to the end of the world.”<cite>Psalm 19:4</cite></blockquote><p>This is the sky speaking, every day and every night. Paul borrows the verse in Romans 10:18, when he asks whether everyone has heard.</p></div></li>
     <li><button type="button" class="voice" aria-haspopup="dialog"><q>Geometry is one and eternal shining in the mind of God</q></button> <span>Kepler</span>
       <div class="more"><blockquote>“Geometry is one and eternal shining in the mind of God. That share in it accorded to men is one of the reasons that Man is the image of God.”<cite>Kepler, <i>Conversation with the Sidereal Messenger</i>, 1610</cite></blockquote><p>Kepler wrote this in an open letter to Galileo, who had just seen moons going around Jupiter.</p></div></li>
-    <li><button type="button" class="voice tree" aria-haspopup="dialog">The Kabbalah tree</button> <span>Ten lights, the sefirot</span>
-      <div class="more"><!--ten--><p>Jewish mystics of the Middle Ages spoke of ten <i>sefirot</i>, drawn here as lights, through which the hidden God makes himself known. Tiferet, Beauty, stands on the middle line and holds Mercy and Strength together.</p><p>The tree took this shape in the fourteenth century, and it says nothing about the cross. Hanging it among these whispers is our reading, not theirs.</p></div></li>
   </ul>
 </div><!--art3--></div></section>
 
 <section id="s4"><div class="stick"><div class="words">
-  <h2>The crossing they could not name</h2>
-  <p>Plato says the maker of the world cut its soul in two, joined the halves “at the centre like the letter X”, and bent them into circles. Around AD 155, Justin Martyr read that X as a dim glimpse of the cross.</p>
-  <p>And Ezekiel sees a wheel in the middle of a wheel, full of eyes, and over them a throne.</p>
-  <blockquote>“…upon the likeness of the throne was the likeness as the appearance of a man above upon it.”<cite>Ezekiel 1:26</cite></blockquote>
-  <p class="verse" data-at="4.33 4.39 4.5 4.54">“…as it were a wheel in the middle of a wheel.”<cite>Ezekiel 1:16</cite></p>
-  <p class="verse" data-at="4.81 4.86 4.94 4.975"><!--name-->“And God said unto Moses, <span class="whole">I AM THAT I AM</span>.”<cite>Exodus 3:14</cite></p>
+  <h2>The word in every cell</h2>
+  <div class="leaves">
+  <div class="leaf" data-at="-2 -1 4.44 4.49">
+    <p>Nearly every cell in your body keeps the same book. It is about three billion letters long, and it has only four letters to use. Read three at a time, they spell out what you are made of.</p>
+    <p>We first saw its shape in 1953. It had been there all along.</p>
+    <blockquote>“…in thy book all my members were written…”<cite>Psalm 139:16</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="4.52 4.57 98 99">
+    <p>Unwind it, and it is a ladder. It has two sides, and rungs between them, and each side holds what it takes to make the other again.</p>
+    <p>Jacob saw a ladder too. He was running from his brother and sleeping on a stone. He did not climb it. God came to him.</p>
+    <blockquote>“…behold a ladder set up on the earth, and the top of it reached to heaven…”<cite>Genesis 28:12</cite></blockquote>
+  </div>
+  </div>
 </div><!--art4--></div></section>
 
 <section id="s5"><div class="stick"><div class="words">
+  <h2>The tree of ten lights</h2>
+  <div class="leaves">
+  <div class="leaf" data-at="-2 -1 5.38 5.42">
+    <p>How can a God no one can see be near to anything? In Provence and Spain, some eight hundred years ago, Jewish mystics took up that question.</p>
+    <p>They called the hidden God <i>Ein Sof</i>, “without end”. And they spoke of ten lights, the <i>sefirot</i>, through which the hidden One lets himself be known.</p>
+  </div>
+  <div class="leaf" data-at="5.45 5.49 5.68 5.72">
+    <p>The right side is Mercy, which gives. The left side is Strength, which holds back. A world built on only one of them, the mystics said, could not stand. They meet on the middle line, in Beauty.</p>
+    <blockquote>“She is a tree of life to them that lay hold upon her…”<cite>Proverbs 3:18, of Wisdom. Synagogues sing it of the Torah</cite></blockquote>
+    <div class="tap"><button type="button" class="ask" aria-haspopup="dialog">The ten names in Hebrew</button>
+      <div class="more"><!--ten--><p>From the Crown down: <i>Keter</i>, <i>Chokhmah</i>, <i>Binah</i>, <i>Chesed</i>, <i>Gevurah</i>, <i>Tiferet</i>, <i>Netzach</i>, <i>Hod</i>, <i>Yesod</i>, <i>Malkhut</i>. The last, the Kingdom, is also called the <i>Shekhinah</i>, the presence of God dwelling in the world.</p><p>They are not ten gods. The mystics held fast to the one God of Israel, and the drawing we know took its shape in the fourteenth century.</p></div></div>
+  </div>
+  <div class="leaf" data-at="5.75 5.79 98 99">
+    <p>Now lay one over the other. Each has two sides and a way between them. In each, something hidden comes down, step by step, until it lives.</p>
+    <p>One was found in the cell. One was drawn by people at prayer. Both leave us asking how a word becomes flesh. The answer we give is ours, and not the mystics’.</p>
+    <blockquote>“And the Word was made flesh, and dwelt among us…”<cite>John 1:14</cite></blockquote>
+  </div>
+  </div>
+</div><!--art5--></div></section>
+
+<section id="s6"><div class="stick"><div class="words">
+  <h2>The crossing they could not name</h2>
+  <p>Plato says the maker of the world cut its soul in two, joined the halves “at the centre like the letter X”, and bent them into circles. Around AD 155, Justin Martyr read that X as a dim glimpse of the cross.</p>
+  <p>Plato had a shape, and no name for it. Israel was given more. One man saw the wheels cross beside a river. Another asked the fire its name.</p>
+  <blockquote>“…he said that the power next to the first God was placed crosswise in the universe.”<cite>Justin Martyr, <i>First Apology</i> 60</cite></blockquote>
+</div><!--art6--></div></section>
+
+<section id="s7"><div class="stick"><div class="words">
+  <h2>The wheels by the river</h2>
+  <div class="leaves">
+  <div class="leaf" data-at="-2 -1 7.49 7.53">
+    <p>Ezekiel was a priest without a temple. He had been carried off to Babylon, and God’s house was far behind him. Then, in 593 BC, by the river Chebar, the heavens opened.</p>
+    <p>Why would a throne need wheels? Because it can come to you. God was not shut up in Jerusalem. He was there, among the exiles.</p>
+    <blockquote>“…for the spirit of the living creature was in the wheels.”<cite>Ezekiel 1:20</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="7.56 7.6 98 99">
+    <p>Over the wheels is a floor like crystal, and over that a throne like sapphire, and on the throne someone “as the appearance of a man”. Ezekiel can hardly say it. He falls on his face.</p>
+    <p>The rabbis held this chapter in such awe that it was not to be taught even to one student, unless he was wise enough to understand it by himself.</p>
+    <blockquote>“This was the appearance of the likeness of the glory of the <span class="lord">Lord</span>.”<cite>Ezekiel 1:28</cite></blockquote>
+  </div>
+  </div>
+  <p class="verse spare" data-at="7.08 7.14 7.45 7.49">“…as it were a wheel in the middle of a wheel.”<cite>Ezekiel 1:16</cite></p>
+</div><!--art7--></div></section>
+
+<section id="s8"><div class="stick"><div class="words">
+  <h2>I AM THAT I AM</h2>
+  <div class="leaves">
+  <div class="leaf" data-at="-2 -1 8.36 8.4">
+    <p>The same God, and another fire, hundreds of years before. This one is no bigger than a bush. Ezekiel saw a glory he could hardly describe. Moses, minding sheep, hears a voice that knows his name.</p>
+    <p>So he asks what Plato never could. What is yours?</p>
+    <blockquote>“…the bush burned with fire, and the bush was not consumed.”<cite>Exodus 3:2</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="8.43 8.47 8.66 8.7">
+    <p>The answer is hardly a name at all. In Hebrew it can also mean “I will be what I will be”. Then God gives four letters that echo the same word, <i>to be</i>, and says, “this is my name for ever”.</p>
+    <p>Out of reverence, Jews do not say it aloud. They say <i>Lord</i>, and most English Bibles print <span class="lord">Lord</span> where it stands. We leave it unspoken here too.</p>
+  </div>
+  <div class="leaf" data-at="8.73 8.77 98 99">
+    <p>Centuries later, in the temple, they asked Jesus who he thought he was. He did not say “I was”. They reached for stones, because they knew whose words those were.</p>
+    <p>Ezekiel saw a man on the throne. Moses heard a voice in the fire. We believe that they met the same one, and that he was on his way to a hill where two lines cross.</p>
+    <blockquote>“Before Abraham was, I am.”<cite>John 8:58</cite></blockquote>
+  </div>
+  </div>
+  <p class="verse spare" data-at="8.42 8.48 8.64 8.68"><!--name-->“And God said unto Moses, <span class="whole">I AM THAT I AM</span>.”<cite>Exodus 3:14</cite></p>
+</div><!--art8--></div></section>
+
+<section id="s9"><div class="stick"><div class="words">
   <h2>The cross at the center</h2>
   <p>The whisper became a man, and the man was lifted up. This is where every line comes in.</p>
   <p>Gregory of Nyssa saw four arms going out from one point, “where the whole converges upon itself”. Height, depth, breadth and length: that is the size of the love of Christ.</p>
   <blockquote>“Jesus Christ is the end of all, and the centre to which all tends.”<cite>Pascal, <i>Pensées</i> 555</cite></blockquote>
-  <p class="verse" data-at="5.09 5.14 5.24 5.28">“Hereafter ye shall see heaven open, and the angels of God ascending and descending upon the Son of man.”<cite>John 1:51, of the ladder in Genesis 28:12</cite></p>
-  <p class="verse" data-at="5.29 5.33 5.46 5.53">“The circle returns upon itself and is bound. The cross opens its arms to the four winds.”<cite>G. K. Chesterton, <i>Orthodoxy</i>, chapter 2</cite></p>
-  <p class="verse" data-at="5.53 5.58 5.7 5.76">“…and given him a name which is above every name.”<cite>Philippians 2:9</cite></p>
-</div><!--art5--></div></section>
+  <p class="verse" data-at="9.09 9.14 9.24 9.28">“Hereafter ye shall see heaven open, and the angels of God ascending and descending upon the Son of man.”<cite>John 1:51, of the ladder in Genesis 28:12</cite></p>
+  <p class="verse" data-at="9.29 9.33 9.46 9.53">“The circle returns upon itself and is bound. The cross opens its arms to the four winds.”<cite>G. K. Chesterton, <i>Orthodoxy</i>, chapter 2</cite></p>
+  <p class="verse" data-at="9.53 9.58 9.7 9.76">“…and given him a name which is above every name.”<cite>Philippians 2:9</cite></p>
+</div><!--art9--></div></section>
 
-<section id="s6"><div class="stick"><div class="words">
+<section id="s10"><div class="stick"><div class="words">
   <h2>Two hands, stretched out</h2>
   <p>Many do not see it. Paul answers that with tears and not with pride. The promises, the covenants and the scriptures were Israel’s first.</p>
   <p>We are not told to win an argument. We are told to hold out our hands the same way.</p>
   <blockquote>“For it is only on the cross that a man dies with his hands spread out.”<cite>Athanasius, <i>On the Incarnation</i> 25</cite></blockquote>
-</div><!--art6--></div></section>
+</div><!--art10--></div></section>
 
-<section id="s7"><div class="stick"><div class="words">
+<section id="s11"><div class="stick"><div class="words">
   <h2>The Lamb in the midst</h2>
   <p>At the end the whole city is a cube, like the Holy of Holies in Solomon’s temple. It has no temple in it, and it needs no sun. In the midst of the throne stands a Lamb as it had been slain.</p>
   <p>The center does not change, even in heaven. So stand there now.</p>
   <blockquote>“The length and the breadth and the height of it are equal.”<cite>Revelation 21:16</cite></blockquote>
-</div><!--art7--></div></section>
+</div><!--art11--></div></section>
 </main>
 <div id="last" style="position:relative;z-index:2"><p>“And I, if I be lifted up from the earth, will draw all men unto me.”<cite>John 12:32</cite></p></div>
 
@@ -214,12 +295,15 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <div>
   <h2>Scripture and sources</h2>
   <ul>
-    <li>Scripture is from the King James Version: Genesis 28:12, Exodus 3:14 and 15, Job 26:14, Psalm 19:4, Ezekiel 1:16, 18 and 26, John 1:51 and 12:32, Acts 17:23 and 28, Romans 9:2 to 5, 10:18 and 11:36, Ephesians 3:18 to 19, Philippians 2:9, Revelation 5:6 and 21:16 to 23.</li>
+    <li>Scripture is from the King James Version: Genesis 28:12, Exodus 3:2 to 15, Job 26:14, Psalm 19:4 and 139:16, Proverbs 3:18, Ezekiel 1, John 1:14, 1:51, 8:58 and 12:32, Acts 17:23 and 28, Romans 9:2 to 5, 10:18 and 11:36, Ephesians 3:18 to 19, Philippians 2:9, Revelation 5:6 and 21:16 to 23.</li>
     <li>Plato, <i>Timaeus</i> 36b and 55c, translated by Benjamin Jowett. <a href="https://www.gutenberg.org/cache/epub/1572/pg1572.txt">Read the Timaeus</a></li>
     <li>Johannes Kepler, <i>Astronomia nova</i> (1609) and <i>Conversation with the Sidereal Messenger</i> (1610), translated by J. V. Field. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/quotations/">Read the quotations</a></li>
     <li>Kepler, <i>Harmonices Mundi</i> (1619), book V, chapters 6 and 7, for the planets’ tunes and their chord. <a href="https://sacred-texts.com/astro/how/how07.htm">Read the tunes</a></li>
     <li>Augustine, <i>On Christian Doctrine</i> II.18, translated by J. F. Shaw. <a href="https://logoslibrary.org/augustine/doctrine/218.html">Read the chapter</a></li>
-    <li>The Kabbalah tree: <a href="https://jewishvirtuallibrary.org/jsource/Judaism/Sefirot.html">Jewish Virtual Library on the sefirot</a> and <a href="https://en.wikipedia.org/wiki/Tree_of_life_(Kabbalah)">the history of the drawing</a></li>
+    <li>DNA: <a href="https://medlineplus.gov/genetics/understanding/basics/dna/">MedlinePlus on what DNA is</a>, and the National Human Genome Research Institute on <a href="https://www.genome.gov/genetics-glossary/codon">codons</a> and on <a href="https://www.genome.gov/25520255/online-education-kit-1953-dna-double-helix">1953</a></li>
+    <li>The Kabbalah tree: <a href="https://www.jtsa.edu/torah/exploring-kabbalah-episode-3/">Jewish Theological Seminary on where it began</a>, <a href="https://www.myjewishlearning.com/article/sefirot/">My Jewish Learning</a> and the <a href="https://jewishvirtuallibrary.org/jsource/Judaism/Sefirot.html">Jewish Virtual Library</a> on the sefirot, and <a href="https://en.wikipedia.org/wiki/Tree_of_life_(Kabbalah)">the history of the drawing</a></li>
+    <li>Ezekiel: <a href="https://bible.usccb.org/bible/ezekiel/1">the date and the river</a>, <a href="https://www.thegospelcoalition.org/article/ezekiel-vision/">why the throne moves</a>, and <a href="https://cojs.org/mishnah_hagigah_2-1-_teaching_the_secrets_of_the_torah/">Mishnah Hagigah 2:1</a> on teaching the chapter</li>
+    <li>The Name: <a href="https://en.wikipedia.org/wiki/I_Am_that_I_Am">what the Hebrew can mean</a></li>
     <li>Justin Martyr, <i>First Apology</i> 60. <a href="https://logoslibrary.org/justin/apology1/60.html">Read the chapter</a></li>
     <li>Gregory of Nyssa, <i>The Great Catechism</i> 32</li>
     <li>Athanasius, <i>On the Incarnation</i> 25</li>
@@ -233,18 +317,20 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>The nested solids keep Kepler’s own order and proportions. The ellipses are drawn far more stretched than the real orbits, so that you can see them.</p>
   <p>The ring of light on the first screen is our own picture. No scripture names that shape. It stands for Romans 11:36, and it opens at the cross because a circle closes and a cross does not.</p>
   <p>In the music, each planet’s notes are Kepler’s, and so is the chord of all six at the cross. The speeds, the sound and the way the voices come in are ours. Kepler meant this music for the mind, not the ear.</p>
-  <p>DNA is not Jacob’s ladder. That is a likeness we drew. But Jesus does take the ladder in Jacob’s dream for himself.</p>
+  <p>DNA is not Jacob’s ladder, and the psalm is not about DNA. Those are likenesses we drew, and they prove nothing. But Jesus does take the ladder in Jacob’s dream for himself.</p>
+  <p>On the strand, A stands across from T, and C across from G, as they do in you. The order of the pairs is made up. The strand is drawn far shorter and wider apart than the real one.</p>
   <p>Plato was not writing about the cross. Finding it in his X is Justin’s reading, and a Christian one.</p>
   <p>Ezekiel saw four wheels, all alike. We drew one, large, in the cloud and fire he saw first. Crossing its two rims where Plato’s X crossed is our reading, and not what the text says.</p>
   <p>Six squares laid out as a cross do fold up into a cube. Using that to carry the cross into the city is a picture, and not a proof.</p>
+  <p>The fire of the wheels becoming the fire of the bush is ours too. Scripture tells of two fires, hundreds of years apart.</p>
   <p>The four Hebrew letters are the Name of God, read from right to left: yod, he, vav, he. God gives it to Moses in Exodus 3:15, where English Bibles print “the LORD”. Many Jews do not say it aloud. Leading it into the cross is a Christian reading, and it follows Paul in Philippians.</p>
-  <p>The Kabbalah tree is a Jewish drawing with its own meaning. It has been drawn in many ways, and its names are put into English in several ways too. No one who drew it there meant the cross by it.</p>
+  <p>The Kabbalah tree is a Jewish drawing with its own meaning. It has been drawn in many ways, and its names are put into English in several ways too. No one who drew it there meant the cross by it. Laying the ladder over it, so that its sides fall on the two outer columns and its rungs on the paths across, is our own picture. Neither one was made from the other.</p>
   <a class="top" href="#s0">Back to the beginning</a>
 </div>
 </div></footer>
 
 <nav id="rail" aria-label="Parts">
-<a href="#s0" aria-label="Beginning"><i></i><b>Beginning</b></a><a href="#s1" aria-label="Found, not made"><i></i><b>Found, not made</b></a><a href="#s2" aria-label="A beautiful pattern"><i></i><b>A beautiful pattern</b></a><a href="#s3" aria-label="How small a whisper"><i></i><b>How small a whisper</b></a><a href="#s4" aria-label="The crossing"><i></i><b>The crossing</b></a><a href="#s5" aria-label="The cross"><i></i><b>The cross</b></a><a href="#s6" aria-label="Two hands"><i></i><b>Two hands</b></a><a href="#s7" aria-label="The Lamb in the midst"><i></i><b>The Lamb in the midst</b></a>
+<a href="#s0" aria-label="Beginning"><i></i><b>Beginning</b></a><a href="#s1" aria-label="Found, not made"><i></i><b>Found, not made</b></a><a href="#s2" aria-label="A beautiful pattern"><i></i><b>A beautiful pattern</b></a><a href="#s3" aria-label="How small a whisper"><i></i><b>How small a whisper</b></a><a href="#s4" aria-label="The word in every cell"><i></i><b>The word in every cell</b></a><a href="#s5" aria-label="The tree of ten lights"><i></i><b>The tree of ten lights</b></a><a href="#s6" aria-label="The crossing"><i></i><b>The crossing</b></a><a href="#s7" aria-label="The wheels by the river"><i></i><b>The wheels by the river</b></a><a href="#s8" aria-label="I AM THAT I AM"><i></i><b>I AM THAT I AM</b></a><a href="#s9" aria-label="The cross"><i></i><b>The cross</b></a><a href="#s10" aria-label="Two hands"><i></i><b>Two hands</b></a><a href="#s11" aria-label="The Lamb in the midst"><i></i><b>The Lamb in the midst</b></a>
 </nav>
 <dialog id="said" aria-label="Where this whisper comes from"><div><div class="told"></div><button type="button">Close</button></div></dialog>
 <div id="controls"><button id="music" type="button" hidden>Play music</button><button id="pause" type="button" hidden>Pause motion</button></div>

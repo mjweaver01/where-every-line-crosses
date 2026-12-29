@@ -1,12 +1,12 @@
 # Where every line crosses
 
-A scroll-through 3D presentation of the homily [Where Every Line Crosses](https://github.com/mjweaver01/digi-twin/blob/master/Homilies/2026-12-28-where-every-line-crosses.md), in seven ideas, drawn with [three.js](https://threejs.org).
+A scroll-through 3D presentation of the homily [Where Every Line Crosses](https://github.com/mjweaver01/digi-twin/blob/master/Homilies/2026-12-28-where-every-line-crosses.md), in twelve parts, drawn with [three.js](https://threejs.org).
 
 ## Look at it
 
 `index.html` is the whole site in one file: open it in a browser, or run `npm start` and open the address it prints. Only the two fonts come from the web. Without WebGL the page shows still pictures instead.
 
-A paragraph with the class `verse` belongs to a picture: its `data-at` says when it comes and goes along s.
+A paragraph with the class `verse` belongs to a picture: its `data-at` says when it comes and goes along s. A `leaf` works the same way for the words of a part that has more than one thing to say.
 
 A link that ends in `#at-562` opens the page at s = 5.62 (see `story.js` below).
 
@@ -18,7 +18,7 @@ A link that ends in `#at-562` opens the page at s = 5.62 (see `story.js` below).
   - `main.js` ties it to the page: scroll, keys, pause, reduced motion
   - `engine.js` puts the pieces together and draws a frame
   - `kit.js` and `glsl.js` hold what the pieces share: the lines of light, the surrounding light, the shading
-  - `torus.js` (the ring of light that opens into the four arms), `crystals.js` (the five solids), `orrery.js` (Kepler), `vision.js` (Plato's X, the wheels, the throne), `strand.js` (the strand of life and Jacob's ladder), `cross.js`, `land.js` (sky, hill, grass, sea), `people.js`, `city.js`, `sefirot.js` (the tree of the Kabbalah), `name.js` (the four letters of the Name), `music.js` (Kepler's planet tunes, made in the browser), `particles.js`
+  - `torus.js` (the ring of light that opens into the four arms), `crystals.js` (the five solids), `orrery.js` (Kepler), `vision.js` (Plato's X, the wheels, the throne), `strand.js` (the strand of DNA, which unwinds into Jacob's ladder), `cross.js`, `land.js` (sky, hill, grass, sea), `people.js`, `city.js`, `sefirot.js` (the tree of the Kabbalah), `name.js` (the four letters of the Name), `bush.js` (the bush that burns), `music.js` (Kepler's planet tunes, made in the browser), `particles.js`
   - `post.js` is the finish: bloom, shafts of light, tone mapping
 - `src/build.mjs`: draws the still pictures, packs the scene and writes `index.html`
 
