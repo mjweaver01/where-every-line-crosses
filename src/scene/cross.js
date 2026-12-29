@@ -31,7 +31,7 @@ void main(){
  float e=pow(1.-max(dot(N,V),0.),2.2);float up=max(dot(B,normalize(sunDir+vec3(0.,.5,0.))),0.);c+=glow*(e*1.15*(.4+.6*fib)+up*base*5.);
  float fr=smoothstep(.80,1.,1.-max(dot(N,V),0.));c+=glow*fr*.8;
  float rr=length(vW.xy)/scale;vec3 light=mix(vec3(1.,.93,.78)*3.4,vec3(1.,.66,.40)*1.5,smoothstep(0.,7.,rr));
- light=mix(light,vec3(1.,.88,.62)*2.1,step(scale,.98)*.8);
+ light=mix(light,vec3(1.,.90,.66)*3.6,step(scale,.98)*.8);
  c=mix(light,c,dusk);gl_FragColor=vec4(c*alpha*dim,alpha*dim);}`;
 
 // a timber: a square section with worn corners, a little uneven all the way along

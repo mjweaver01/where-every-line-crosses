@@ -50,7 +50,7 @@ void main(){
   // clear gold: glass with the light of the centre standing in it, brighter toward the crossing
   vec3 rf=reflect(-V,normalize(N+wob*.05));float fz=.05+.95*pow(f,4.);
   vec3 cl=warm*mix(.42,1.,face)*(outer?.20+1.9*through:.16+.95*near)+gilt(rf,.05)*fz*1.3+film*.03;cl*=.88+.24*noise(vec3(p*vec2(16.,3.),F+4.));
-  vec3 c=mix(cl,fr,fm);float al=mix(outer?.42*(1.-.75*through):.74,1.,fm);
+  vec3 c=mix(cl,fr,fm);float al=mix(outer?.42*(1.-.85*through):.74,outer?1.-.62*smoothstep(.35,.95,through):1.,fm);
   c=mix(c,vec3(1.,.62,.22)*(outer?.5:.42+.9*near),win);al=mix(al,outer?.10:.78,win);
   if(st>.5&&up){float q=p.y/.00933;float i=clamp(floor(q),0.,11.);vec3 j=jewel(i);j=mix(vec3(dot(j,vec3(.33))),j,.86);float bl=p.x*(22.+mod(i*5.,7.))+i*.37;float cut=hash(vec3(floor(bl),i,F));float joint=smoothstep(.0,.10,abs(fract(q)-.5)*-1.+.5)*smoothstep(0.,.06,.5-abs(fract(bl)-.5));
    vec3 jn=normalize(N+T*(cut-.5)*.5+B*(fract(cut*7.)-.5)*.3);c=(j*(.30+.42*cut)*face+j*warm*.5*near+gilt(reflect(-V,jn),.10)*(.07+.6*pow(f,3.)))*(.35+.65*joint);al=1.;}
