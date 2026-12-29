@@ -2,25 +2,31 @@
 
 A scroll-through 3D presentation of the homily [Where Every Line Crosses](https://github.com/mjweaver01/digi-twin/blob/master/Homilies/2026-12-28-where-every-line-crosses.md), in seven ideas, drawn with [three.js](https://threejs.org).
 
-## Run it
+## Look at it
 
-`index.html` is the whole site. Serve this folder with any static server, for example:
+`index.html` is the whole site in one file: open it in a browser, or run `npm start` and open the address it prints. Only the two fonts come from the web. Without WebGL the page shows still pictures instead.
 
-```
-npx serve
-```
-
-The page loads three.js and its fonts from the web, so it needs an internet connection. Without WebGL it shows still pictures instead.
+A link that ends in `#at-562` opens the page at s = 5.62 (see `story.js` below).
 
 ## Change it
 
 - `src/index.src.html`: the words, layout and styles
-- `src/scene.js`: the 3D scene
-- `src/build.mjs`: draws the still pictures and writes `index.html`
+- `src/scene/story.js`: every movement, colour and light, as keys along the scroll. Start here
+- `src/scene/`: the scene
+  - `main.js` ties it to the page: scroll, keys, pause, reduced motion
+  - `engine.js` puts the pieces together and draws a frame
+  - `kit.js` and `glsl.js` hold what the pieces share: the lines of light, the surrounding light, the shading
+  - `crystals.js` (the five solids), `orrery.js` (Kepler), `vision.js` (Plato's X, the wheels, the throne), `cross.js`, `land.js` (sky, hill, grass, sea), `people.js`, `city.js`, `particles.js`
+  - `post.js` is the finish: bloom, shafts of light, tone mapping
+- `src/build.mjs`: draws the still pictures, packs the scene and writes `index.html`
 
-Then rebuild:
+Then rebuild, and commit `index.html` with your change:
 
 ```
 npm install
 npm run build
 ```
+
+## Host it
+
+Netlify can serve the repository as it is: `netlify.toml` says that there is nothing to build.

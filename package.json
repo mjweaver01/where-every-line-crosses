@@ -2,6 +2,12 @@
   "name": "where-every-line-crosses",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node src/build.mjs" },
-  "devDependencies": { "three": "0.185.1" }
+  "scripts": {
+    "build": "node src/build.mjs",
+    "start": "node src/serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.185.1"
+  }
 }
