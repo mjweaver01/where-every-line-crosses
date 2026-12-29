@@ -31,4 +31,4 @@ npm run build
 
 ## Host it
 
-Netlify can serve the repository as it is: `netlify.toml` says that there is nothing to build.
+GitHub Pages serves the root folder of `main` at <https://mjweaver01.github.io/where-every-line-crosses/>. A change goes live by itself a minute or so after it reaches `main`, so look at the built `index.html` before you merge.
