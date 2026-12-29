@@ -83,10 +83,10 @@ void main(){vec2 q=vU*2.-1.;float r=length(q);if(r>1.)discard;vec3 V=normalize(e
  c+=vec3(.75,.88,1.)*exp(-pow((r-.965)*50.,2.))*1.2;float k=smoothstep(1.,.985,r);gl_FragColor=vec4(c*alpha*k,.16*alpha*k);}`;
 
 // "a great cloud, and a fire infolding itself, and a brightness was about it" (Ezekiel 1:4)
-const CLOUD_F = `uniform float alpha,time;varying vec2 p;${NOISE}
-void main(){float r=length(p);float a=atan(p.y,p.x)+1.5*r-time*.05;vec2 q=vec2(cos(a),sin(a))*r;float n=fbm(vec3(q*3.6,time*.05)),m=fbm(vec3(q*8.+n*3.2,time*.09+3.));
- float ring=smoothstep(.28,.62,r)*smoothstep(1.,.60,r);float f=smoothstep(.42,.86,n*.75+m*.5)*ring;
- vec3 c=mix(vec3(.50,.05,.05),vec3(1.,.42,.08),smoothstep(.1,.8,f))*f*.42+vec3(1.,.62,.22)*pow(f,3.)*.30;c+=vec3(1.,.48,.16)*.10*exp(-r*r*3.2);
+const CLOUD_F = `uniform float alpha,time,pull;varying vec2 p;${NOISE}
+void main(){float r=length(p);float a=atan(p.y,p.x)+(1.5+2.5*pull)*r-time*.05;vec2 q=vec2(cos(a),sin(a))*r;float n=fbm(vec3(q*3.6,time*.05)),m=fbm(vec3(q*8.+n*3.2,time*.09+3.));
+ float ring=smoothstep(.28*(1.-pull),.62-.5*pull,r)*smoothstep(1.,.60-.3*pull,r);float f=smoothstep(.42,.86,n*.75+m*.5)*ring;
+ vec3 c=mix(vec3(.50,.05,.05),vec3(1.,.42,.08),smoothstep(.1,.8,f))*f*.42+vec3(1.,.62,.22)*pow(f,3.)*.30;c*=1.+.9*pull;c+=vec3(1.,.48,.16)*(.10+.25*pull)*exp(-r*r*3.2);
  float k=smoothstep(1.,.7,r);gl_FragColor=vec4(c*k,f*.25*k)*alpha;}`;
 
 export function vision(scene, { ratio, small }) {
@@ -98,7 +98,7 @@ export function vision(scene, { ratio, small }) {
     const m = [THREE.BackSide, THREE.FrontSide].map(side => { const x = new THREE.Mesh(strip, mat(BAND_V, BAND_F, u, { side, depthWrite: true })); x.renderOrder = 4; x.frustumCulled = false; g.add(x); return x; });
     wheels.add(g); return { g, m, u, dir };
   });
-  const cloud = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat(BILLBOARD_V, CLOUD_F, { alpha: { value: 0 }, size: { value: 5.9 } }, { depthTest: false })); cloud.renderOrder = 1; cloud.frustumCulled = false; wheels.add(cloud);
+  const cloud = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat(BILLBOARD_V, CLOUD_F, { alpha: { value: 0 }, size: { value: 5.9 }, pull: { value: 0 } }, { depthTest: false })); cloud.renderOrder = 1; cloud.frustumCulled = false; scene.add(cloud);
   // the throne: every stone is cut and lit like the five solids
   const throne = new THREE.Group(); scene.add(throne); throne.position.set(0, 4.05, 0);
   const stones = [], trim = [], look = { tint: lin('#2f62ff'), absorb: [1.7, .72, .05], wide: 1.1, heart: lin('#0a48ff', .16), ior: 1.68, spread: .016, kind: 3, bounces: small ? 2 : 3, thin: 0 };
@@ -115,8 +115,10 @@ export function vision(scene, { ratio, small }) {
 
   const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), eul = new THREE.Euler();
   return {
-    frame(wh, be, ey, sink, tr, t) {
-      wheels.visible = wh > .004; shared.alpha.value = wh; shared.bend.value = be; shared.eyes.value = ey; wheels.position.y = -1.35 * sink; set(cloud, 'alpha', wh * ey * lerp(1, .35, sink)); cloud.visible = ey > .01; shared.heart.value.set(0, -1.35 * sink, 0);
+    /** cl: how much of the cloud shows, ga: how far it has drawn together into the fire of the bush */
+    frame(wh, be, ey, sink, tr, cl, ga, t) {
+      cloud.visible = cl > .004; set(cloud, 'alpha', cl); set(cloud, 'pull', ga); set(cloud, 'size', lerp(5.9, 2.4, ga)); cloud.position.y = lerp(-1.35 * sink, .2, ga);
+      wheels.visible = wh > .004; shared.alpha.value = wh; shared.bend.value = be; shared.eyes.value = ey; wheels.position.y = -1.35 * sink; shared.heart.value.set(0, -1.35 * sink, 0);
       bands.forEach((w, i) => {
         q0.setFromEuler(eul.set(0, 0, (i ? -1 : 1) * .82, 'XYZ'));
         q1.setFromEuler(eul.set(.05 * Math.sin(t * .17 + i), (i ? -.72 : .62) + .05 * Math.sin(t * .13 + i), Math.PI / 2 + .04 * Math.sin(t * .19 + i), 'YXZ'));
