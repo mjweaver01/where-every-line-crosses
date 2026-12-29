@@ -48,13 +48,13 @@ export function build(tallQ) {
 
   // ----- words that sit in the scene -----
   const layer = document.getElementById('labels'), tags = [], wp = V(0, 0, 0);
-  const tag = (text, where, vis, cls = '') => { const el = document.createElement('span'); el.textContent = text; el.className = cls; layer.append(el); tags.push({ el, where, vis, voice: cls === 'voice' }); };
+  const tag = (text, where, vis, cls = '') => { const el = document.createElement('span'); el.textContent = text; el.className = cls; layer.append(el); tags.push({ el, where, vis }); };
   const NAMES = { fire: 'Fire', air: 'Air', water: 'Water', earth: 'Earth', whole: 'The whole' };
   for (const k of stones.kinds) { const o = ORDER[k.id] * .02, p = k.at.clone().add(V(0, -1.28, 0)); tag(NAMES[k.id], () => p, appear(1.12 + o, 1.22 + o, 1.78, 1.86)); }
   sky.planets.forEach(p => tag(p.name, () => p.dot.getWorldPosition(wp), appear(2.62, 2.68, 2.8, 2.88), 'low'));
-  // each whisper hangs at the end of a thread that has not arrived
-  const spots = tallQ.matches ? [[-5, 6.4, 0], [5, 4, 0], [-5, 1.4, 0], [5, -1.2, 0], [-5, -3.9, 0]] : [[-4.4, 6.4, 0], [5, 4.6, 0], [-4.6, 1.2, 0], [5, -.6, 0], [4.8, -5.6, 0]];
-  document.querySelectorAll('#whispers li').forEach((li, i) => { if (!spots[i]) return; const [x, y, z] = spots[i]; tag(li.querySelector('q').textContent, () => wp.set(x, y + Math.sin(U.time.value * .3 + i) * .15, z), appear(3.2 + i * .05, 3.32 + i * .05, 3.78, 3.88), 'voice'); });
+  // each whisper hangs at the end of a thread that has not arrived; it is a button of the page, moved into the picture
+  const spots = tallQ.matches ? [[-5, 6.4, 0], [5, 4, 0], [-5, 1.4, 0], [5, -1.2, 0], [-5, -3.9, 0]] : [[-4.4, 6.4, 0], [5, 4.6, 0], [-4.6, 1.2, 0], [5, -.9, 0], [-4.6, -4.2, 0]];
+  document.querySelectorAll('#whispers .voice').forEach((el, i) => { if (!spots[i]) return; const [x, y, z] = spots[i]; tags.push({ el, voice: true, where: () => wp.set(x, y + Math.sin(U.time.value * .3 + i) * .15, z), vis: appear(3.2 + i * .05, 3.32 + i * .05, 3.78, 3.88) }); });
   [['Height', .24, 1.62], ['Depth', .42, -2.05], ['Breadth', -1.42, .27], ['Length', 1.42, .27]].forEach(([n, x, y]) => tag(n, () => wp.set(x * UNIT, y * UNIT, 0), appear(5.5, 5.58, 5.8, 5.88)));
 
   // ---------- one frame ----------
@@ -115,11 +115,13 @@ export function build(tallQ) {
 
     // words
     for (const l of tags) {
-      const v = l.vis(s); if (v < .01) { if (l.on) { l.el.style.opacity = 0; l.on = false; } continue; }
-      const c = tmp.copy(l.where()).project(cam), y = (-c.y * .5 + .5) * Hh, w = l.w || (l.w = l.el.offsetWidth / 2); let x = (c.x * .5 + .5) * W;
+      const v = l.vis(s); if (v < .01) { if (l.on) { l.el.style.opacity = 0; if (l.voice) l.el.style.visibility = 'hidden'; l.on = false; } continue; }
+      const c = tmp.copy(l.where()).project(cam), w = l.w || (l.w = l.el.offsetWidth / 2); let x = (c.x * .5 + .5) * W, y = (-c.y * .5 + .5) * Hh;
+      if (l.voice && y > 0) y = Math.max(y, 32);
       if (l.voice) x = tall ? clamp(x, w + 8, W - w - 8) : clamp(x, (panelBox ? panelBox.right : 0) + 14 + w, W - 58 - w);
       const hit = panelBox && x + w > panelBox.left - 12 && x - w < panelBox.right + 12 && y > panelBox.top - 18 && y < panelBox.bottom + 12;
-      l.on = true; l.el.style.opacity = c.z > 1 || hit || x - w < 6 || x + w > W - (tall ? 6 : 56) || y < 14 ? 0 : v; l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+      const o = c.z > 1 || hit || x - w < 0 || x + w > W - (tall ? 0 : 50) || y < 14 ? 0 : v;
+      l.on = true; l.el.style.opacity = o; if (l.voice) l.el.style.visibility = o > .3 ? 'visible' : 'hidden'; l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
     }
   }
 

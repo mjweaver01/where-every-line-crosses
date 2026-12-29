@@ -12,6 +12,12 @@ try { engine = build(tallQ); } catch (e) { console.warn('3D view unavailable:', 
 if (!engine) root.classList.add('flat');
 
 // ---------- scroll, keys, pause ----------
+// ---------- where a whisper comes from ----------
+const said = document.getElementById('said'), box = said.firstElementChild;
+document.querySelectorAll('#whispers .voice').forEach(b => b.addEventListener('click', () => { box.firstElementChild.replaceChildren(...b.parentElement.querySelector('.more').cloneNode(true).childNodes); said.showModal(); box.scrollTop = 0; }));
+said.addEventListener('click', e => { if (e.target === said || e.target.closest('button')) said.close(); });
+for (const n of ['wheel', 'touchmove']) said.addEventListener(n, e => { if (!(e.touches?.length > 1) && (!box.contains(e.target) || box.scrollHeight <= box.clientHeight)) e.preventDefault(); }, { passive: false });   // the page stays where it is behind the panel
+
 const parts = [...document.querySelectorAll('main > section')], marks = [...document.querySelectorAll('#rail a')];
 const pauseB = document.getElementById('pause');
 let still = calm.matches;
@@ -26,6 +32,7 @@ marks.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); g
 document.querySelector('.down')?.addEventListener('click', e => { e.preventDefault(); go(STOPS[1]); });
 let heading = 0, headingTill = 0;
 addEventListener('keydown', e => {
+  if (said.open) return;
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault();
   const now = performance.now(), here = now < headingTill ? heading : where(), next = d > 0 ? STOPS.find(v => v > here + .03) : STOPS.findLast(v => v < here - .03);
   if (next === undefined) { if (d > 0) scrollTo({ top: spot(8) + innerHeight / 2, behavior: still ? 'auto' : 'smooth' }); return; }
@@ -46,7 +53,7 @@ jump(); addEventListener('hashchange', jump);
 // Each part's words come up out of the scene as they arrive and sink back into it as they leave, so that two parts never
 // stand on the screen together and nothing slides under the pause button.
 // On a tall screen the last lines of a part also wait until they have risen past the buttons at the foot of the screen.
-const panels = parts.map(p => p.querySelector('.stick')), tails = panels.map(p => [...p.querySelectorAll('.words > :not(.verse)')].slice(-2)), end = document.querySelector('#last p');
+const panels = parts.map(p => p.querySelector('.stick')), tails = panels.map(p => [...p.querySelectorAll('.words > :not(.verse, #whispers)')].slice(-2)), end = document.querySelector('#last p');
 const fade = () => {
   const h = innerHeight;
   parts.forEach((p, i) => { const b = p.getBoundingClientRect(), o = Math.min(i ? clamp((h * .56 - b.top) / (h * .4)) : 1, clamp(1 - (h - b.bottom) / (h * .42))); if (panels[i].o !== o) { panels[i].o = o; panels[i].style.opacity = o; panels[i].style.visibility = o ? '' : 'hidden'; } });
