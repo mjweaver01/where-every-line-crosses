@@ -8,11 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+French+Canon:ital@0;1&display=swap">
 <style>
-:root{color-scheme:dark;--ink-mix:0%;--night:#f3f1ff;--dark:#1d1535;--ink:color-mix(in srgb,var(--dark) var(--ink-mix),var(--night));--veil:6 8 34;--ruby:#c4163a;
+:root{color-scheme:dark;--night:#f3f1ff;--dark:#1d1535;--ink:var(--night);--veil:5 6 26;--ruby:#c4163a;
   --head:"IM Fell French Canon","Iowan Old Style",Palatino,Georgia,serif;--text:"Alegreya Sans","Gill Sans",Optima,Candara,sans-serif}
-:root.day{color-scheme:light;--veil:255 234 220}
 *{box-sizing:border-box;min-width:0}
-html{background:#0b1246}
+html{background:#04061e;overflow-x:clip}
 body{margin:0;color:var(--ink);font:400 18.5px/1.5 var(--text);overflow-x:clip;touch-action:pan-y}
 #scene,#labels{position:fixed;inset:0;width:100%;height:100vh;height:100lvh}
 #scene{display:block;opacity:0;transition:opacity 1s}
@@ -24,6 +23,7 @@ body{margin:0;color:var(--ink);font:400 18.5px/1.5 var(--text);overflow-x:clip;t
 main{position:relative;z-index:2}
 main section{position:relative;height:210vh}
 #s0{height:150vh}#s2,#s4{height:270vh}#s5,#s7{height:250vh}
+#s5,#s6{--veil:38 12 38}#s7,#last{--veil:9 32 84}
 .stick{position:sticky;top:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 .words{position:relative;width:min(100%,27.5rem)}
 #s0 .words{width:min(100%,38rem)}#s0 p{max-width:27rem}
@@ -52,7 +52,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3p
 #rail [aria-current] i{background:currentColor;scale:1.45}
 #rail b{position:absolute;right:44px;white-space:nowrap;font:500 16px/1 var(--text);padding:8px 12px;background:rgb(var(--veil)/.86);opacity:0;pointer-events:none;transition:opacity .2s}
 #rail a:hover b,#rail a:focus-visible b{opacity:1}
-#pause{position:fixed;z-index:4;left:max(6vw,20px);bottom:14px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.75;cursor:pointer}
+#pause{position:fixed;z-index:4;right:max(2vw,20px);bottom:14px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.75;cursor:pointer}
 #pause:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 footer{position:relative;z-index:5;background:#fbeae0;color:#1d1535;padding:clamp(48px,7vw,96px) max(6vw,20px)}
 footer>div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 7vw;max-width:1180px;margin:auto}
@@ -64,10 +64,12 @@ footer a{color:#a01030;text-underline-offset:3px}
 footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:500}
 .still{display:none}
 /* a wide pane shows words beside the picture; a tall one shows them under it */
-@media (max-width:820px),(max-aspect-ratio:21/20){
+@media (max-width:820px) and (max-aspect-ratio:4/3),(max-aspect-ratio:21/20){
   .stick,#last{align-items:end;padding-bottom:max(66px,8vh)}
   .words,#s0 .words{width:min(100%,34rem)}
-  .live .words::before,.live #last p::before{inset:-70px -50vw -50vh;background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.72) 90px,rgb(var(--veil)/.84))}
+  /* the shade behind the words reaches the sides of the screen and no further, and has no hard edge when it scrolls */
+  .live .words::before,.live #last p::before{inset:-80px calc(-1*max(6vw,20px)) calc(-1*max(66px,8vh));background:linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.66) 110px,rgb(var(--veil)/.8) calc(100% - 110px),rgb(var(--veil)/.45))}
+  .words,#last p{max-width:100%}.words::before{width:auto}
   body{font-size:17.5px;line-height:1.42}h1{font-size:clamp(46px,12.4vw,76px)}h2{font-size:clamp(33px,8.4vw,46px)}
   p{margin-top:12px}blockquote{margin-top:16px;font-size:20px}
   #labels .voice{font-size:18px;max-width:8.8em}
@@ -76,6 +78,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 }
 @media (max-height:720px) and (max-width:820px){body{font-size:16.5px}h2{font-size:31px}blockquote{font-size:18px;margin-top:12px}p{margin-top:9px}}
 @media (max-height:640px) and (min-width:821px){body{font-size:17px}h2{font-size:38px}p{margin-top:12px}blockquote{margin-top:14px;font-size:20px}}
+/* a phone on its side: words and picture stay side by side */
+@media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#labels .voice{font-size:15px;max-width:11em}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}}
 /* no 3D here: the same story in still drawings */
 .flat #scene,.flat #labels,.flat #pause{display:none}
 .flat main section{height:auto!important}.flat .hint{display:none}

@@ -1,5 +1,7 @@
-// Draws the still pictures used where 3D can't run, and writes index.html
+// Draws the still pictures used where 3D can't run, packs the scene and the parts of three.js that it uses into one
+// script, and writes everything into index.html, so that the finished page is a single file.
 import fs from 'fs';
+import { build } from 'esbuild';
 import * as THREE from 'three';
 const f=x=>(+x).toFixed(1), P=(v,k,cx=200,cy=200)=>[cx+v.x*k,cy-v.y*k];
 const edges=(g,rot,k,cx,cy,col,w=1.6)=>{const p=new THREE.EdgesGeometry(g,1).attributes.position;let d='';for(let i=0;i<p.count;i+=2){const a=new THREE.Vector3().fromBufferAttribute(p,i).applyEuler(rot),b=new THREE.Vector3().fromBufferAttribute(p,i+1).applyEuler(rot),A=P(a,k,cx,cy),B=P(b,k,cx,cy);d+=`M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}`}return `<path d="${d}" stroke="${col}" stroke-width="${w}"/>`};
@@ -24,4 +26,8 @@ const arts=[
  svg('Light going out from the two arms of the cross to two equal gatherings of people',cross(200,130,52,'#2a1a30')+[1,-1].map(d=>[0,1,2,3,4].map(i=>`<path d="M${200+d*76} 130Q${200+d*(120+i*14)} ${150+i*6} ${200+d*(96+i*20)} 316" stroke="#ffd3ae" stroke-opacity=".8"/>`).join('')+folk(d)).join('')),
  svg('A cube of clear gold with open gates and a cross of light at its center',(()=>{let o='<path d="M200 60L330 122V268L200 340L70 268V122Z" fill="#ffd98a" fill-opacity=".55" stroke="#a8691c" stroke-width="2.5"/><path d="M200 340V186L330 122M200 186L70 122" stroke="#a8691c" stroke-width="2.5"/>';for(const d of [1,-1])for(let i=0;i<3;i++){const x=200+d*(26+i*38),y=323-(26+i*38)*.54;o+=`<path d="M${f(x)} ${f(y)}v-34q${d*9} -18 ${d*18} -${10}v34z" fill="#fffaf0" stroke="#a8691c"/>`}for(let i=0;i<9;i++)o+=`<circle cx="${84+i*13}" cy="${136+i*6.2}" r="3.4" fill="${gems[i%5]}"/><circle cx="${316-i*13}" cy="${136+i*6.2}" r="3.4" fill="${gems[(i+2)%5]}"/>`;return o+cross(200,204,20,'#7a1f3c')})())
 ];
-let h=fs.readFileSync('src/index.src.html','utf8');arts.forEach((a,i)=>{h=h.replace(`<!--art${i}-->`,a)});h=h.replace('/*scene*/',()=>fs.readFileSync('src/scene.js','utf8'));fs.writeFileSync('index.html',h);console.log(h.length);
+let h=fs.readFileSync('src/index.src.html','utf8');arts.forEach((a,i)=>{h=h.replace(`<!--art${i}-->`,a)});
+const out=await build({entryPoints:['src/scene/main.js'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'none',plugins:[{name:'glsl',setup(b){
+  // the shaders are plain text to the bundler: take out their comments and line starts, which the browser doesn't need
+  b.onLoad({filter:/src\/scene\/.*\.js$/},a=>({contents:fs.readFileSync(a.path,'utf8').replace(/`[^`]*void main\(\)[^`]*`/g,t=>t.replace(/[ \t]*\/\/[^\n]*/g,'').replace(/\n[ \t]+/g,'\n')),loader:'js'}))}}]});
+h=h.replace('/*scene*/',()=>'// three.js, MIT License, https://threejs.org/license. Readable source: src/scene/\n'+out.outputFiles[0].text);fs.writeFileSync('index.html',h);console.log(`index.html: ${(h.length/1024).toFixed(0)} KB`);
