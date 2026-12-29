@@ -59,8 +59,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3p
 .caps{font-size:.8em;font-style:normal;letter-spacing:.04em}
 #said button{display:block;min-height:44px;margin:12px 0 0 auto;padding:0 8px;border:0;background:none;color:inherit;font:500 17px/1 var(--text);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 /* a verse that belongs to the picture: under it on a wide screen, over it on a tall one */
-.live .verse{position:fixed;left:var(--mid,67vw);bottom:20px;translate:-50% 0;width:min(25em,44vw);margin:0;text-align:center;font:italic 400 20px/1.25 var(--head);opacity:0;pointer-events:none;text-shadow:0 0 10px rgb(6 8 34/.9),0 0 3px rgb(6 8 34/.7)}
-.verse cite{display:block;margin-top:3px;font:400 15px/1.3 var(--text);opacity:.86}
+.live .verse{position:fixed;left:var(--mid,67vw);bottom:20px;translate:-50% 0;width:min(23em,44vw);margin:0;text-align:center;text-wrap:balance;font:italic 400 24px/1.25 var(--head);opacity:0;pointer-events:none;text-shadow:0 0 8px rgb(6 8 34/.9)}
+/* a soft dark ground keeps the lines of light, and the pale morning sea, from showing through the letters */
+.live .verse::before{content:"";position:absolute;z-index:-1;inset:-44px -90px -36px;background:radial-gradient(closest-side,rgb(var(--veil)/.8),rgb(var(--veil)/.72) 40%,rgb(var(--veil)/.5) 62%,rgb(var(--veil)/.2) 82%,rgb(var(--veil)/0))}
+.verse cite{display:block;margin-top:3px;font:400 16.5px/1.3 var(--text)}
 #last{height:100vh;height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 #last p{font:italic 400 clamp(29px,3.3vw,46px)/1.17 var(--head);width:min(100%,12.5em);margin:0;text-wrap:balance;position:relative}
 #last cite{display:block;font:400 17px/1.4 var(--text);margin-top:16px}
@@ -92,7 +94,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   body{font-size:17.5px;line-height:1.42}h1{font-size:clamp(46px,12.4vw,76px)}h2{font-size:clamp(33px,8.4vw,46px)}
   p{margin-top:12px}blockquote{margin-top:16px;font-size:20px}
   #whispers .voice{font-size:18px}.live #whispers .voice{max-width:calc(min(8.4em,38vw) + 12px)}#said>div{padding:22px 22px 10px}#said blockquote{font-size:22px}
-  .live .verse{left:50%;bottom:auto;top:12px;width:min(21em,calc(100vw - 32px));font-size:17px;line-height:1.2}.verse cite{font-size:14px;margin-top:1px}
+  .live .verse{left:50%;bottom:auto;top:12px;width:min(21em,calc(100vw - 28px));font-size:18px;line-height:1.2}.verse cite{font-size:15px;margin-top:1px}
+  .live .verse::before{inset:-12px -50vw -34px;background:linear-gradient(rgb(var(--veil)/.74),rgb(var(--veil)/.6) 55%,rgb(var(--veil)/0))}
   footer>div{grid-template-columns:minmax(0,1fr)}
   #rail{display:none}#controls{display:flex;gap:22px}
 }
@@ -103,7 +106,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 /* where lines pass behind the words, a deeper shade */
 @media (min-aspect-ratio:21/20) and (min-width:821px){.live :is(#s0,#s3) .words::before{background:radial-gradient(closest-side,rgb(var(--veil)/.86),rgb(var(--veil)/.7) 60%,rgb(var(--veil)/0))}}
 /* a phone on its side: words and picture stay side by side */
-@media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#whispers .voice{font-size:15px}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}}
+@media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#whispers .voice{font-size:15px}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}.live .verse{font-size:17px;bottom:10px}.verse cite{font-size:14px}}
 /* no 3D here: the same story in still drawings */
 .flat #scene,.flat #labels,.flat #controls,.tune{display:none}
 .sings:not(.flat) .tune{display:block}
