@@ -56,7 +56,7 @@ void main(){
    vec3 jn=normalize(N+T*(cut-.5)*.5+B*(fract(cut*7.)-.5)*.3);c=(j*(.30+.42*cut)*face+j*warm*.5*near+gilt(reflect(-V,jn),.10)*(.07+.6*pow(f,3.)))*(.35+.65*joint);al=1.;}
   c=mix(c,vec3(.82,.70,.56)*(.40+.45*max(n.y*.5+.5,0.))*mix(.7,1.,face)+film*.10+gilt(reflect(-V,n),.12)*.14,pe);al=mix(al,1.,pe);
   float in_=ga*gates;c=mix(c,vec3(1.,.72,.34)*(outer?.8+.9*through:.45+1.1*near),in_);al=mix(al,mix(.95,outer?.22:.85,gates),ga);
-  if(outer&&up&&st<.5){float k=1.-clear*.84*(1.-.28*fm)*smoothstep(.115,.16,p.y);al*=k;} // the walls clear, so that the tree is seen through them
+  if(outer&&up&&st<.5){float k=1.-clear*.84*(1.-.28*fm)*smoothstep(.115,.16,p.y);al*=k;} // the walls clear, so that the cross is seen through them
   float rim=smoothstep(.012,.008,e);c=mix(c,fr*1.05,rim*(1.-st));al=max(al,rim);
   o=mix(o,c*al,gold);a=mix(a,al,gold);
  }
