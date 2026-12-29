@@ -92,13 +92,13 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   .stick,#last{align-items:end;padding-bottom:max(66px,8vh)}
   .words,#s0 .words{width:min(100%,34rem)}
   /* the shade behind the words reaches the sides of the screen and no further, and has no hard edge when it scrolls */
-  .live .words::before,.live #last p::before{inset:-80px calc(-1*max(6vw,20px)) calc(-1*max(66px,8vh));background:no-repeat linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.66) 110px,rgb(var(--veil)/.8) calc(100% - 110px),rgb(var(--veil)/.45))}
+  .live .words::before,.live #last p::before{inset:-80px calc(-1*max(6vw,20px)) calc(-1*max(66px,8vh));background:repeat-x linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.66) 110px,rgb(var(--veil)/.8) calc(100% - 110px),rgb(var(--veil)/.45))}
   .words,#last p{max-width:100%}.words::before{width:auto}
   body{font-size:17.5px;line-height:1.42}h1{font-size:clamp(46px,12.4vw,76px)}h2{font-size:clamp(33px,8.4vw,46px)}
   p{margin-top:12px}blockquote{margin-top:16px;font-size:20px}
   #whispers .voice{font-size:18px}.live #whispers .voice{max-width:calc(min(8.4em,38vw) + 12px)}#said>div{padding:22px 22px 10px}#said blockquote{font-size:22px}
   .live .verse{left:50%;bottom:auto;top:12px;width:min(21em,calc(100vw - 28px));font-size:18px;line-height:1.2}.verse cite{font-size:15px;margin-top:1px}
-  .live .verse::before{inset:-12px -50vw -34px;background:no-repeat linear-gradient(rgb(var(--veil)/.74),rgb(var(--veil)/.6) 55%,rgb(var(--veil)/0))}
+  .live .verse::before{inset:-12px -50vw -34px;background:repeat-x linear-gradient(rgb(var(--veil)/.74),rgb(var(--veil)/.6) 55%,rgb(var(--veil)/0))}
   footer>div{grid-template-columns:minmax(0,1fr)}
   #rail{display:none}#controls{display:flex;gap:22px}
 }
