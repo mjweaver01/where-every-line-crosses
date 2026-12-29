@@ -10,6 +10,7 @@ import { land } from './land.js';
 import { people } from './people.js';
 import { city } from './city.js';
 import { particles } from './particles.js';
+import { strand } from './strand.js';
 import { torus } from './torus.js';
 import { post } from './post.js';
 
@@ -38,7 +39,7 @@ export function build(tallQ) {
 
   const land_ = land(scene, opt), stones = crystals(scene, opt), sky = orrery(scene, opt), see = vision(scene, opt), wood = cross(scene, opt), folk = people(scene, opt), town = city(scene, opt);
   const threads = lines(tseg, ratio, { col: '#8fa8ff', col2: '#ffbf7a', col3: '#cdb6ff', width: .02, cap: 0, flow: 1, minW: .7, maxW: 3, power: 1.5 }); scene.add(threads);
-  const circuit = torus(scene, opt);
+  const life = strand(scene, opt), circuit = torus(scene, opt);
   const image = wood.make(town.under, -2.5, .10, { depthTest: false });
   const sun = star('#fff0dc', 3); set(sun, 'rays', 1); sun.material.depthTest = false; scene.add(sun);
   const dust = particles(scene, { ...opt, kinds: stones.kinds, threadPts, flames: folk.flames }), film = post(gl, opt);
@@ -69,10 +70,16 @@ export function build(tallQ) {
     const g = k => T[k](s);
     // camera: the picture sits beside the words on a wide screen and above them on a tall one
     // from the whispers to the cross, the middle of the picture is the middle of the space beside the words, or above them
-    const beside = clamp(.03 + 193 / W, .1, .2), short = clamp((760 - Hh) / 400), lift = tall ? lerp(g('lift') + short * .27, .5 - room[s < 4.5 ? 0 : 1] / 2, g('above')) : 0, shift = tall ? 0 : lerp(g('shift'), beside, g('between')), asp = W / Hh;
-    const need = tall ? .93 / Math.min(asp, .93) * (asp > .75 ? 1.25 : 1) * g('back') * (1 + short * .8) : Math.max(1, .5 / (.34 * asp)) * g('wide');
-    cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * need) * 180 / Math.PI; cam.aspect = asp;
+    const beside = clamp(.03 + 193 / W, .1, .2), short = clamp((760 - Hh) / 400), half = room[s < 4.5 ? 0 : 1] * Hh / 2, shift = tall ? 0 : lerp(g('shift'), beside, g('between')), asp = W / Hh;
+    let need = tall ? .93 / Math.min(asp, .93) * (asp > .75 ? 1.25 : 1) * g('back') * (1 + short * .8) : Math.max(1, .5 / (.34 * asp)) * g('wide');
     pos.set(...g('cam')); aim.set(...g('aim'));
+    let middle = half;
+    if (tall && g('said') > 0) { // a verse stands over the ladder and the cross: make room for it under the top edge
+      const high = 4 * UNIT * Hh / (2 * pos.distanceTo(aim) * Math.tan(20 * Math.PI / 180) * need), small = Math.max(1, high / (half * 2 - 94));
+      need *= lerp(1, small, g('said')); middle = lerp(half, Math.max(half, 80 + high / small / 2), g('said'));
+    }
+    const lift = tall ? lerp(g('lift') + short * .27, .5 - middle / Hh, g('above')) : 0;
+    cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * need) * 180 / Math.PI; cam.aspect = asp;
     const lk = g('look'); sph.setFromVector3(tmp.copy(pos).sub(aim)); const far = sph.radius;
     sph.theta -= yaw * lk + .012 * Math.sin(t * .13); sph.phi = clamp(sph.phi - pitch * lk + .008 * Math.sin(t * .17 + 1), .15, 2.9); pos.copy(aim).add(tmp.setFromSpherical(sph));
     cam.position.copy(pos); cam.lookAt(aim); cam.setViewOffset(W, Hh, -shift * W, lift * Hh, W, Hh); cam.updateMatrixWorld();
@@ -96,7 +103,7 @@ export function build(tallQ) {
     const th = g('threads'), ga = g('gather'); threads.visible = th > .004; set(threads, 'alpha', th); set(threads, 'reveal', g('reach')); const sq = lerp(1, .85, ga); threads.scale.set(sq, sq, lerp(1, .1, ga));
     circuit.frame(g('ring'), g('open'), g('ringSize'));
     const dusk = g('dusk'), slim = g('slim'), bo = g('body'); wood.pose(wood.body, bo, dusk, slim, shr); wood.pose(image, bo * dy * ease((g('fold') - .6) / .4), dusk, slim, shr); wood.light(g('arms'));
-    folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol'), th, ga, s, t, cam);
+    folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol')); life.frame(g('strand'), g('untwist'), g('lights'), ga, t, cam);
 
     // draw: the soft sky small, the scene in full, then the finish
     const c = tmp.set(0, sun.position.y, 0).project(cam); heart.set(c.x * .5 + .5, c.y * .5 + .5);

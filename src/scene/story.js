@@ -46,6 +46,7 @@ export const T = {
   shift: track([[5.95, .17], [6.2, .2], [6.8, .2], [7, .17]]),
   between: track([[2.96, 0], [3.2, 1], [5.9, 1], [6.15, 0]]),
   above: track([[2.96, 0], [3.2, 1], [3.84, 1], [4.1, 0], [4.98, 0], [5.14, 1], [5.9, 1], [6.15, 0]]),
+  said: track([[5.02, 0], [5.12, 1], [5.5, 1], [5.6, 0]]),                          // while a verse stands over the picture
   wide: track([[5.95, 1], [6.2, 1.1], [6.8, 1.1], [7, 1]]),
   look: track([[5.1, 1], [5.4, .12], [6.85, .2], [7.3, 1]]),                       // how far a drag turns the view
 
@@ -83,6 +84,9 @@ export const T = {
   ring: track([[.5, .9], [.85, 0], [4.98, 0], [5.08, .8], [5.34, .9], [5.5, 0]]),        // the ring of light
   open: track([[5.2, 0], [5.42, 1]]),                                               // 0: every line closes. 1: four arms that do not
   ringSize: track([[1, .84], [5, 1.5]]),
+  strand: track([[2.99, 0], [3.12, 1], [3.86, 1], [4, 0], [4.98, 0], [5.05, 1], [5.31, 1], [5.42, 0]]),
+  untwist: track([[5.07, 0], [5.17, 1]]),                                           // 0: the strand of life. 1: Jacob's ladder
+  lights: track([[5.1, 0], [5.18, 1], [5.36, 1], [5.5, 0]]),                        // going up and coming down on it
   threads: track([[.5, .14], [.85, 0], [2.94, 0], [3.2, .9], [3.84, .9], [4, 0], [4.96, 0], [5.12, .3], [5.34, .6], [5.48, .3], [5.58, 0]]),
   reach: track([[.8, 1.7], [.9, .1], [2.95, .1], [3.4, .62], [3.9, .66], [4.95, .5], [5.3, 1.7]]),
   gather: track([[5.05, 0], [5.36, 1]]),
@@ -98,6 +102,6 @@ export const T = {
   partCol: track([[.7, '#b8c8ff'], [1.6, '#cfe0ff'], [2.3, '#ffdcae'], [3.2, '#c8d6ff'], [4.4, '#ffa870'], [4.86, '#ffa266'], [5.2, '#ffe3dc'], [5.6, '#ffd09a'], [7.1, '#ffedc4']])
 };
 // where the still pictures stand for people who have asked for less motion
-export const STILLS = [.5, 1.5, 2.36, 2.74, 3.55, 4.2, 4.72, 5.62, 6.5, 7.55];
+export const STILLS = [.5, 1.5, 2.36, 2.74, 3.55, 4.2, 4.72, 5.2, 5.62, 6.5, 7.55];
 // where the links and the arrow keys stop: ideas with two pictures get two stops
-export const STOPS = [.33, 1.5, 2.36, 2.76, 3.55, 4.18, 4.68, 5.62, 6.5, 7.58];
+export const STOPS = [.33, 1.5, 2.36, 2.76, 3.55, 4.18, 4.68, 5.2, 5.62, 6.5, 7.58];

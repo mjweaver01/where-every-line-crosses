@@ -13,7 +13,7 @@ vec3 curl(vec3 p){                             // p: how far along the line, its
  return mix(loop,ray,smoothstep(0.,1.,clamp(open*1.25-p.x*.25,0.,1.)));}`;
 
 export function torus(scene, { ratio, small }) {
-  const n = small ? 40 : 76, m = small ? 30 : 46, seg = [];
+  const n = small ? 36 : 76, m = small ? 42 : 52, seg = [];
   for (let i = 0; i < n; i++) {
     const turn = i * 2.399963, size = 3.9 + 4.2 * Math.pow(rnd(), 1.4) + (i % 4) * 100, seed = rnd(), lum = .3 + .7 * rnd();
     for (let j = 0; j < m; j++) seg.push([[j / m, turn, size], [(j + 1) / m, turn, size], j / m, (j + 1) / m, seed, lum]);
