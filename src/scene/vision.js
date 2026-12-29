@@ -10,7 +10,7 @@ const BAND_V = `uniform float bend,rad,turn;varying vec3 vW,vN,vT;varying vec2 v
 void main(){vE=uv.x;float k=max(bend,.002);float t=position.x;vec3 p=vec3(rad/k*sin(k*t),position.y,-rad/k*(1.-cos(k*t))+rad*smoothstep(0.,1.,bend));vec3 n=vec3(sin(k*t),0.,cos(k*t));
  vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vU=vec2(uv.x+turn,uv.y);vN=normalize(mat3(modelMatrix)*n);vT=normalize(mat3(modelMatrix)*vec3(0.,1.,0.));gl_Position=projectionMatrix*viewMatrix*w;}`;
 const BAND_F = `
-uniform float alpha,time,seed,eyes,bend;uniform vec3 eye,heart;varying vec3 vW,vN,vT;varying vec2 vU;varying float vE;${NOISE}${ENV}${PBR}
+uniform float alpha,time,seed,eyes,bend,cnt;uniform vec3 eye,heart;varying vec3 vW,vN,vT;varying vec2 vU;varying float vE;${NOISE}${ENV}${PBR}
 void main(){
  vec3 V=normalize(eye-vW),N=normalize(vN),T=normalize(vT);bool outside=dot(N,V)>0.;if(!outside)N=-N;vec3 B=cross(T,N);float f=1.-max(dot(N,V),0.);
  float y=vU.y*2.-1.;float ends=mix(smoothstep(.02,.3,vE)*smoothstep(.98,.7,vE),1.,bend);
@@ -33,21 +33,21 @@ void main(){
   vec3 n=N;if(rim>.5)n=normalize(N*sqrt(max(1.-ry*ry*.9,.05))+T*sign(y)*ry*.95);
   vec3 L=normalize(heart-vW);float ld=length(heart-vW);
   vec3 gold=vec3(1.,.66,.28);vec3 metal=surround(gold,1.,.22,n,V,1.)+lamp(gold,1.,.25,n,V,L,vec3(1.,.62,.34)*7.)+gold*vec3(.16,.13,.12);
-  float cl=fbm(vec3(vU.x*60.,vU.y*4.,seed));vec3 deep=mix(vec3(.006,.10,.105),vec3(.05,.40,.34),cl);
+  float cl=fbm(vec3(sin(vU.x*6.28319)*9.,vU.y*4.,cos(vU.x*6.28319)*9.+seed));vec3 deep=mix(vec3(.006,.10,.105),vec3(.05,.40,.34),cl);
   vec3 ref=refract(-V,N,.65);vec3 beryl=deep*(env(ref,.25)*1.2+vec3(.05))+fresnel(vec3(.05),1.-f,.08)*env(reflect(-V,N),.05)+deep*vec3(1.,.72,.5)*1.3/(1.+ld*.2)*(outside?.5:1.);
   // the eyes: an almond of white stone, an iris that catches the light, a clear dome over it
-  float cnt=22.;float x=vU.x*cnt;float id=floor(x);vec2 p=vec2(fract(x)-.5,y*.36);
+  float x=vU.x*cnt;float id=mod(floor(x),cnt);vec2 p=vec2(fract(x)-.5,y*.36);
   float bl=smoothstep(0.,.07,abs(fract(time*.06+hash(vec3(id,seed,3.)))-.5)*2.-.015);
-  float hgt=.185*mix(.06,1.,bl);vec2 q=abs(p);float lid=q.y/hgt-(1.-q.x*q.x/.152);float aa=fwidth(lid)+.01;
-  float open=smoothstep(aa,-aa,lid),edge=smoothstep(.30,.24,lid)*(1.-open);
+  float hgt=.185*mix(.05,1.,bl);vec2 q=abs(p);float lid=q.y/hgt-(1.-q.x*q.x/.152);float aa=fwidth(lid)+.01;
+  float open=smoothstep(aa,-aa,lid)*smoothstep(.12,.3,bl),full=q.y/.185-(1.-q.x*q.x/.152),edge=smoothstep(.30,.24,full)*(1.-open);
   vec2 look=vec2(.03*sin(time*.4+id*1.7),.014*sin(time*.31+id));vec2 ip=p-look;float r=length(ip);float an=atan(ip.y,ip.x);
   float fib=.55+.45*noise(vec3(an*7.,r*18.,id));vec3 iris=mix(vec3(1.,.50,.10),vec3(.30,.07,.02),smoothstep(.05,.145,r))*fib*1.5;
   vec3 white=vec3(.62,.60,.54)*(1.-.55*smoothstep(.12,.36,q.x))*(1.-.5*smoothstep(-.35,0.,lid));
   vec3 ball=mix(white,iris,smoothstep(.148,.138,r));ball=mix(ball,vec3(.004),smoothstep(.062,.052,r));ball*=mix(1.,.35,smoothstep(.13,.15,r)*smoothstep(.17,.15,r));
   vec3 dn=normalize(N+(B*p.x+T*p.y)*2.2);ball=ball*(env(N,1.)*2.+vec3(.22)+max(dot(N,L),0.)*.5)+env(reflect(-V,dn),.03)*(.05+.5*pow(f,4.))+smoothstep(.03,.012,length(p-vec2(.045,.05)))*1.1;
-  vec3 ln=normalize(N+T*sign(p.y)*.9*smoothstep(.0,.25,lid));vec3 lidc=surround(gold,1.,.28,ln,V,1.)+lamp(gold,1.,.3,ln,V,L,vec3(1.,.62,.34)*6.);
-  vec3 c=mix(beryl,lidc,edge);c=mix(c,ball,open);c=mix(c,metal,rim);if(!outside)c=mix(beryl*.55,metal*.8,rim);
-  o+=c*eyes;a+=mix(outside?mix(.80,1.,max(open,edge)):.62,1.,rim)*eyes;
+  vec3 ln=normalize(N+T*sign(p.y)*.9*smoothstep(-.9,.25,full));vec3 lidc=surround(gold,1.,.28,ln,V,1.)+lamp(gold,1.,.3,ln,V,L,vec3(1.,.62,.34)*6.);
+  vec3 c=mix(beryl,lidc,edge);if(!outside){c=mix(beryl*.55,lidc*.7,edge);ball=ball*.62+ball*vec3(1.,.62,.36)*1.6/(1.+ld*.35);}c=mix(c,ball,open);c=mix(c,metal*(outside?1.:.8),rim);
+  o+=c*eyes;a+=mix(mix(outside?.80:.62,1.,max(open,edge)),1.,rim)*eyes;
  }
  gl_FragColor=vec4(o*alpha*ends,a*alpha*ends);}`;
 
@@ -82,15 +82,23 @@ void main(){vec2 q=vU*2.-1.;float r=length(q);if(r>1.)discard;vec3 V=normalize(e
  float veins=pow(1.-abs(noise(vec3(q*9.,3.))-.5)*2.,14.);c+=vec3(.5,.75,1.)*veins*.35+vec3(.3,.5,1.)*.07;c+=vec3(1.,.75,.5)*exp(-r*4.)*.35;
  c+=vec3(.75,.88,1.)*exp(-pow((r-.965)*50.,2.))*1.2;float k=smoothstep(1.,.985,r);gl_FragColor=vec4(c*alpha*k,.16*alpha*k);}`;
 
+// "a great cloud, and a fire infolding itself, and a brightness was about it" (Ezekiel 1:4)
+const CLOUD_F = `uniform float alpha,time;varying vec2 p;${NOISE}
+void main(){float r=length(p);float a=atan(p.y,p.x)+1.5*r-time*.05;vec2 q=vec2(cos(a),sin(a))*r;float n=fbm(vec3(q*3.6,time*.05)),m=fbm(vec3(q*8.+n*3.2,time*.09+3.));
+ float ring=smoothstep(.28,.62,r)*smoothstep(1.,.60,r);float f=smoothstep(.42,.86,n*.75+m*.5)*ring;
+ vec3 c=mix(vec3(.50,.05,.05),vec3(1.,.42,.08),smoothstep(.1,.8,f))*f*.42+vec3(1.,.62,.22)*pow(f,3.)*.30;c+=vec3(1.,.48,.16)*.10*exp(-r*r*3.2);
+ float k=smoothstep(1.,.7,r);gl_FragColor=vec4(c*k,f*.25*k)*alpha;}`;
+
 export function vision(scene, { ratio, small }) {
   const strip = new THREE.PlaneGeometry(2 * Math.PI, .8, small ? 140 : 220, 1), shared = { alpha: { value: 0 }, bend: { value: 0 }, eyes: { value: 0 }, heart: { value: new THREE.Vector3() } };
   const wheels = new THREE.Group(); scene.add(wheels);
-  const bands = [[3.1, 0, 1], [2.55, 5, -1]].map(([r, sd, dir]) => {
-    const g = new THREE.Group(), u = { ...shared, rad: { value: r }, turn: { value: 0 }, seed: { value: sd } };
+  const bands = [[3.2, 0, 1, 26], [2.24, 5, -1, 18]].map(([r, sd, dir, n]) => {
+    const g = new THREE.Group(), u = { ...shared, rad: { value: r }, turn: { value: 0 }, seed: { value: sd }, cnt: { value: n } };
     // the far half first and the near half over it, so that the wheels pass in front of one another rightly
     const m = [THREE.BackSide, THREE.FrontSide].map(side => { const x = new THREE.Mesh(strip, mat(BAND_V, BAND_F, u, { side, depthWrite: true })); x.renderOrder = 4; x.frustumCulled = false; g.add(x); return x; });
     wheels.add(g); return { g, m, u, dir };
   });
+  const cloud = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat(BILLBOARD_V, CLOUD_F, { alpha: { value: 0 }, size: { value: 5.9 } }, { depthTest: false })); cloud.renderOrder = 1; cloud.frustumCulled = false; wheels.add(cloud);
   // the throne: every stone is cut and lit like the five solids
   const throne = new THREE.Group(); scene.add(throne); throne.position.set(0, 4.05, 0);
   const stones = [], trim = [], look = { tint: lin('#2f62ff'), absorb: [1.7, .72, .05], wide: 1.1, heart: lin('#0a48ff', .16), ior: 1.68, spread: .016, kind: 3, bounces: small ? 2 : 3, thin: 0 };
@@ -107,12 +115,12 @@ export function vision(scene, { ratio, small }) {
 
   const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), eul = new THREE.Euler();
   return {
-    frame(wh, be, ey, tr, t) {
-      wheels.visible = wh > .004; shared.alpha.value = wh; shared.bend.value = be; shared.eyes.value = ey; wheels.position.y = -1.35 * ey; shared.heart.value.set(0, -1.35 * ey, 0);
+    frame(wh, be, ey, sink, tr, t) {
+      wheels.visible = wh > .004; shared.alpha.value = wh; shared.bend.value = be; shared.eyes.value = ey; wheels.position.y = -1.35 * sink; set(cloud, 'alpha', wh * ey * lerp(1, .35, sink)); cloud.visible = ey > .01; shared.heart.value.set(0, -1.35 * sink, 0);
       bands.forEach((w, i) => {
-        q0.setFromEuler(eul.set(0, 0, (i ? -1 : 1) * .82));
-        q1.setFromEuler(i ? eul.set(.16 + .1 * Math.sin(t * .17), .5 + .22 * Math.sin(t * .13), Math.PI / 2 - .12) : eul.set(1.28 + .1 * Math.sin(t * .19), .1, .42 + .1 * Math.sin(t * .11)));
-        w.g.quaternion.slerpQuaternions(q0, q1, ey); w.u.turn.value = t * .014 * w.dir; for (const m of w.m) m.material.depthWrite = ey > .9 && wh > .98;
+        q0.setFromEuler(eul.set(0, 0, (i ? -1 : 1) * .82, 'XYZ'));
+        q1.setFromEuler(eul.set(.05 * Math.sin(t * .17 + i), (i ? -.72 : .62) + .05 * Math.sin(t * .13 + i), Math.PI / 2 + .04 * Math.sin(t * .19 + i), 'YXZ'));
+        w.g.quaternion.slerpQuaternions(q0, q1, ey); w.u.turn.value = t * .03 * w.dir; for (const m of w.m) m.material.depthWrite = ey > .9 && wh > .98;
       });
       throne.visible = tr > .004; if (!throne.visible) return;
       throne.position.y = lerp(4.6, 4.05, tr) + .04 * Math.sin(t * .4); throne.rotation.y = .1 * Math.sin(t * .15);
