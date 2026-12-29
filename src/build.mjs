@@ -15,9 +15,11 @@ const ring=(n,i)=>{const a=Math.PI/2-i*2*Math.PI/5;return edges(G[n],rot,54,200+
 const cross=(x,y,u,c)=>`<path d="M${x} ${y-1.5*u}V${y+2.5*u}M${x-1.5*u} ${y}H${x+1.5*u}" stroke="${c}" stroke-width="${u*.27}" stroke-linecap="butt"/>`;
 const wheel=(rx,ry,a)=>{let e='';for(let i=0;i<18;i++){const t=i/18*6.283,x=200+Math.cos(t)*rx,y=235+Math.sin(t)*ry;e+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="6" ry="4" fill="#dff3ec" stroke="#ffdcae"/><circle cx="${f(x)}" cy="${f(y)}" r="2.2" fill="#1a0f22"/>`}return `<g transform="rotate(${a} 200 235)"><ellipse cx="200" cy="235" rx="${rx}" ry="${ry}" stroke="#7fd0cf" stroke-width="15" stroke-opacity=".55"/>${e}</g>`};
 const folk=d=>{let o='';for(let i=0;i<16;i++){const x=200+d*(88+(i*37%92)),y=318+(i*23%44);o+=`<path d="M${x-5} ${y+14}q5 -22 10 0z" fill="#2a1540"/><circle cx="${x}" cy="${y+3}" r="2.4" fill="#ffe3bd"/>`}return o};
+// a ring of light seen from the side: every line goes out from the centre, around, and back in
+const torus=()=>{let d='';for(const k of [-1,-.82,-.55,-.24,.24,.55,.82,1])for(const L of [92,128,166]){let p='';for(let i=0;i<=40;i++){const t=i/40*Math.PI,s=Math.sin(t);p+=`${i?'L':'M'}${f(200+k*L*s*s*s)} ${f(200-Math.cos(t)*1.3*L*s*s+Math.sqrt(1-k*k)*L*s*s*s*.22)}`}d+=p}return `<path d="${d}" stroke="#c3cdff" stroke-opacity=".5"/>`};
 const gems=['#c4163a','#1d49d6','#119a6b','#9a4fd6','#f08b33'];
 const arts=[
- svg('The five solids nested inside one another, with lines of light coming in from every side',rays(48,20,196,.4)+nest(44)),
+ svg('The five solids nested inside one another, in a ring of light that leaves the centre and comes back to it',rays(28,150,196,.3)+torus()+nest(34)),
  svg('The five regular solids: fire, air, water, earth and the whole',['whole','fire','air','cube','water'].map(ring).join('')),
  svg('Kepler’s solids nested between the spheres of the planets',nest(62)),
  svg('Faint lines coming in from every direction, none of them reaching the middle',rays(64,70,198,.55,11)),

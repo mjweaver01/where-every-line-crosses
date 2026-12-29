@@ -22,7 +22,7 @@ export const set = (m, k, v) => { m.material.uniforms[k].value = v; };
 const LINE_V = `
 attribute vec3 a,b;attribute vec4 e;           // e: start and end along the line, seed, brightness
 uniform vec2 res;uniform float width,cap,minW,maxW,bend,rad;varying vec2 q;varying float len,hw,u,seed,lum;
-vec3 curl(vec3 p){if(rad<=0.)return p;float k=max(bend,.002);return vec3(rad/k*sin(k*p.x),p.y,-rad/k*(1.-cos(k*p.x))+rad*smoothstep(0.,1.,bend));}
+CURL
 void main(){
  vec4 A=modelViewMatrix*vec4(curl(a),1.),B=modelViewMatrix*vec4(curl(b),1.);
  float n=-.08;float ua=e.x,ub=e.y;
@@ -38,6 +38,7 @@ void main(){
  vec2 c=(end?r:p)+nrm*side*ext+d*(end?1.:-1.)*ext*cap;
  q=vec2(end?len+ext*cap:-ext*cap,side*ext);u=end?ub:ua;seed=e.z;lum=e.w*mix(1.,clamp(w/minW,.25,1.),.75);
  gl_Position=vec4(c/(res*.5)*C.w,C.z,C.w);}`;
+const CURL = `vec3 curl(vec3 p){if(rad<=0.)return p;float k=max(bend,.002);return vec3(rad/k*sin(k*p.x),p.y,-rad/k*(1.-cos(k*p.x))+rad*smoothstep(0.,1.,bend));}`;
 const LINE_F = `
 uniform vec3 col,col2,col3;uniform float alpha,ink,reveal,time,flow,cap,rad,bend,head;varying vec2 q;varying float len,hw,u,seed,lum;
 void main(){
@@ -53,8 +54,9 @@ void main(){
  if(a<.002)discard;
  gl_FragColor=vec4(c*a,min(a,1.)*ink);}`;
 
-/** Lines of light. Every segment [from, to, u0, u1, seed, brightness] is one flat strip that always faces the viewer. */
-export function lines(segs, ratio, { col = '#dfe9ff', col2 = col, col3 = col, power = 1.6, width = .012, cap = 1, flow = 0, minW = .8, maxW = 5, order = 5 } = {}) {
+/** Lines of light. Every segment [from, to, u0, u1, seed, brightness] is one flat strip that always faces the viewer.
+    warp: a shader function vec3 curl(vec3) that says where a point given as from or to really stands. */
+export function lines(segs, ratio, { col = '#dfe9ff', col2 = col, col3 = col, power = 1.6, width = .012, cap = 1, flow = 0, minW = .8, maxW = 5, order = 5, warp = CURL, more = {} } = {}) {
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3));
   g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -62,7 +64,7 @@ export function lines(segs, ratio, { col = '#dfe9ff', col2 = col, col3 = col, po
   segs.forEach((s, i) => { a.set(s[0], i * 3); b.set(s[1], i * 3); e.set([s[2] ?? 0, s[3] ?? 1, s[4] ?? .5, s[5] ?? 1], i * 4); });
   g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); g.setAttribute('b', new THREE.InstancedBufferAttribute(b, 3)); g.setAttribute('e', new THREE.InstancedBufferAttribute(e, 4));
   g.instanceCount = n;
-  const m = new THREE.Mesh(g, mat(LINE_V, LINE_F, { col: { value: lin(col, power) }, col2: { value: lin(col2, power) }, col3: { value: lin(col3, power) }, width: { value: width }, cap: { value: cap }, flow: { value: flow }, minW: { value: minW * ratio * .55 }, maxW: { value: maxW * ratio * .5 }, alpha: { value: 1 }, ink: { value: 0 }, reveal: { value: 2 }, bend: { value: 0 }, rad: { value: 0 }, head: { value: -1 } }, { side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(g, mat(LINE_V.replace('CURL', warp), LINE_F, { ...more, col: { value: lin(col, power) }, col2: { value: lin(col2, power) }, col3: { value: lin(col3, power) }, width: { value: width }, cap: { value: cap }, flow: { value: flow }, minW: { value: minW * ratio * .55 }, maxW: { value: maxW * ratio * .5 }, alpha: { value: 1 }, ink: { value: 0 }, reveal: { value: 2 }, bend: { value: 0 }, rad: { value: 0 }, head: { value: -1 } }, { side: THREE.DoubleSide }));
   m.frustumCulled = false; m.renderOrder = order; return m;
 }
 export const loop = (pts, seed = .5) => pts.map((p, i) => [p, pts[(i + 1) % pts.length], i / pts.length, (i + 1) / pts.length, seed]);
