@@ -8,7 +8,7 @@ import { lin, ease, lerp } from './story.js';
 
 const PANE_V = `attribute float fid;varying vec3 vW,vN,vT;varying vec2 vU;varying float vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vU=uv;vF=fid;vN=normalize(mat3(modelMatrix)*normal);vT=normalize(mat3(modelMatrix)*vec3(1.,0.,0.));gl_Position=projectionMatrix*viewMatrix*w;}`;
 const PANE_F = `
-uniform vec3 tint,eye;uniform float alpha,gold,gates,time,dim,level;varying vec3 vW,vN,vT;varying vec2 vU;varying float vF;${NOISE}${ENV}${PBR}
+uniform vec3 tint,eye;uniform float alpha,gold,gates,clear,time,dim,level;varying vec3 vW,vN,vT;varying vec2 vU;varying float vF;${NOISE}${ENV}${PBR}
 // The front of a wall. fm: the polished gold frame. win: open windows. gate, pearl, stone: what their names say.
 float arch(vec2 z,float w,float h){return z.y>h?length(z-vec2(0.,h))-w:max(abs(z.x)-w,-z.y);}
 float row(vec2 p,float y0,float y1,float n){float w=.29/n;vec2 z=vec2((fract(p.x*n)-.5)/n,p.y-y0);return p.y<y0-.02||p.y>y1+.02?1.:arch(z,w,(y1-y0)-w);}
@@ -42,7 +42,7 @@ void main(){
    n=normalize(N-(T*(h1-h0)/px.x+B*(h2-h0)/px.y)*.006*(front?1.:-1.));}
   else{vec2 g=abs(fract(p*6.)-.5);fm=smoothstep(.455,.475,max(g.x,g.y));}
   // the light at the centre of the city, seen on the walls and through them
-  float dc=length(vW),near=1./(1.+dc*dc*.42);vec3 rd=-V;float t=max(dot(-eye,rd),0.);float miss=length(eye+rd*t);float through=exp(-miss*1.05);
+  float dc=length(vW),near=1./(1.+dc*dc*.42);vec3 rd=-V;float t=max(dot(-eye,rd),0.);float miss=length(eye+rd*t);float through=exp(-miss*mix(1.05,.42,clear));
   vec3 warm=vec3(1.,.44,.045);float face=.55+.45*max(dot(N,normalize(vec3(-.35,.35,.87))),0.);
   vec3 wob=vec3(noise(vec3(p*9.,F)),noise(vec3(p*9.+7.,F)),noise(vec3(p*9.+13.,F)))-.5;
   vec3 fr=gilt(reflect(-V,normalize(n+wob*.34)),.14)*mix(.5,1.,face)+lamp(vec3(1.,.60,.16),1.,.28,n,V,normalize(vec3(-.4,.6,.7)),vec3(1.,.86,.6)*.9);
@@ -56,6 +56,7 @@ void main(){
    vec3 jn=normalize(N+T*(cut-.5)*.5+B*(fract(cut*7.)-.5)*.3);c=(j*(.30+.42*cut)*face+j*warm*.5*near+gilt(reflect(-V,jn),.10)*(.07+.6*pow(f,3.)))*(.35+.65*joint);al=1.;}
   c=mix(c,vec3(.82,.70,.56)*(.40+.45*max(n.y*.5+.5,0.))*mix(.7,1.,face)+film*.10+gilt(reflect(-V,n),.12)*.14,pe);al=mix(al,1.,pe);
   float in_=ga*gates;c=mix(c,vec3(1.,.72,.34)*(outer?.8+.9*through:.45+1.1*near),in_);al=mix(al,mix(.95,outer?.22:.85,gates),ga);
+  if(outer&&up&&st<.5){float k=1.-clear*.84*(1.-.28*fm)*smoothstep(.115,.16,p.y);al*=k;} // the walls clear, so that the tree is seen through them
   float rim=smoothstep(.012,.008,e);c=mix(c,fr*1.05,rim*(1.-st));al=max(al,rim);
   o=mix(o,c*al,gold);a=mix(a,al,gold);
  }
@@ -64,7 +65,7 @@ void main(){
 
 function rig(parent, ratio, order, extra) {
   const cubeObj = new THREE.Group(), box = new THREE.Group(); cubeObj.add(box); parent.add(cubeObj);
-  const paneMat = mat(PANE_V, PANE_F, { tint: { value: lin('#ffb27a') }, alpha: { value: 1 }, gold: { value: 0 }, gates: { value: 0 }, dim: { value: 1 }, level: { value: 0 } }, { side: THREE.DoubleSide, ...extra }), edges = [], panes = [];
+  const paneMat = mat(PANE_V, PANE_F, { tint: { value: lin('#ffb27a') }, alpha: { value: 1 }, gold: { value: 0 }, gates: { value: 0 }, clear: { value: 0 }, dim: { value: 1 }, level: { value: 0 } }, { side: THREE.DoubleSide, ...extra }), edges = [], panes = [];
   const sq = [[[-H, -H, 0], [H, -H, 0]], [[H, -H, 0], [H, H, 0]], [[H, H, 0], [-H, H, 0]], [[-H, H, 0], [-H, -H, 0]]];
   const plate = (at, x, y, f) => {
     const g = new THREE.PlaneGeometry(SIDE, SIDE); g.setAttribute('fid', new THREE.BufferAttribute(new Float32Array(4).fill(f), 1));
@@ -83,7 +84,7 @@ export function city(scene, { ratio }) {
   const q = Math.PI / 2, eye = new THREE.Vector3(), c = new THREE.Vector3(), nrm = new THREE.Vector3(), nm = new THREE.Matrix3();
   return {
     under,
-    frame({ cu, gold, fo, gates, nest, spin, level }, camPos) {
+    frame({ cu, gold, fo, gates, clear, nest, spin, level }, camPos) {
       const inCity = gold > .5, n = inCity ? 1 : ease(nest * 1.3 - .21);
       const show = inCity ? cu : cu * ease((n - .45) / .4);
       for (const r of [real, image]) {
@@ -91,7 +92,7 @@ export function city(scene, { ratio }) {
         r.cubeObj.scale.setScalar(3); r.cubeObj.rotation.y = inCity ? 0 : spin + .6 * n;
         const op = 1 - (inCity ? fo : 1), f = (a, b) => ease((op - a) / (b - a));
         r.box.position.z = -H * (1 - f(.1, .95)); r.hf.rotation.x = -q * (1 - f(0, .55)); r.hr.rotation.y = -q * (1 - f(.18, .75)); r.hl.rotation.y = q * (1 - f(.18, .75)); r.ht.rotation.x = q * (1 - f(.3, .85)); r.hb.rotation.x = -q * (1 - f(.4, 1));
-        r.u.alpha.value = show * (im ? ease((fo - .6) / .4) : 1); r.u.gold.value = inCity ? 1 : 0; r.u.gates.value = gates; r.u.level.value = level;
+        r.u.alpha.value = show * (im ? ease((fo - .6) / .4) : 1); r.u.gold.value = inCity ? 1 : 0; r.u.gates.value = gates; r.u.clear.value = clear; r.u.level.value = level;
         // glass has to be laid down from the back to the front
         r.cubeObj.updateMatrixWorld(true); eye.copy(camPos);
         r.panes.forEach(p => { p.getWorldPosition(c); nm.setFromMatrix4(p.matrixWorld); nrm.set(0, 0, 1).applyMatrix3(nm).normalize(); const away = nrm.dot(eye.clone().sub(c)) * Math.sign(nrm.dot(c.clone().multiplyScalar(1)) || 1); p.renderOrder = (im ? -3 : inCity ? (away > 0 ? 9 : 3) : 3) - c.distanceTo(eye) * .001; });
