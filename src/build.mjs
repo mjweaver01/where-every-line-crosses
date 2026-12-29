@@ -3,6 +3,7 @@
 import fs from 'fs';
 import { build } from 'esbuild';
 import * as THREE from 'three';
+import {TEN,PATHS} from './scene/sefirot.js';
 const f=x=>(+x).toFixed(1), P=(v,k,cx=200,cy=200)=>[cx+v.x*k,cy-v.y*k];
 const edges=(g,rot,k,cx,cy,col,w=1.6)=>{const p=new THREE.EdgesGeometry(g,1).attributes.position;let d='';for(let i=0;i<p.count;i+=2){const a=new THREE.Vector3().fromBufferAttribute(p,i).applyEuler(rot),b=new THREE.Vector3().fromBufferAttribute(p,i+1).applyEuler(rot),A=P(a,k,cx,cy),B=P(b,k,cx,cy);d+=`M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}`}return `<path d="${d}" stroke="${col}" stroke-width="${w}"/>`};
 const G={cube:new THREE.BoxGeometry(2/3**.5,2/3**.5,2/3**.5),fire:new THREE.TetrahedronGeometry(1),whole:new THREE.DodecahedronGeometry(1),water:new THREE.IcosahedronGeometry(1),air:new THREE.OctahedronGeometry(1)};
@@ -30,7 +31,10 @@ const arts=[
  svg('Light going out from the two arms of the cross to two equal gatherings of people',cross(200,130,52,'#2a1a30')+[1,-1].map(d=>[0,1,2,3,4].map(i=>`<path d="M${200+d*76} 130Q${200+d*(120+i*14)} ${150+i*6} ${200+d*(96+i*20)} 316" stroke="#ffd3ae" stroke-opacity=".8"/>`).join('')+folk(d)).join('')),
  svg('A cube of clear gold with open gates, and at its center a cross in leaf',(()=>{let o='<path d="M200 60L330 122V268L200 340L70 268V122Z" fill="#ffd98a" fill-opacity=".55" stroke="#a8691c" stroke-width="2.5"/><path d="M200 340V186L330 122M200 186L70 122" stroke="#a8691c" stroke-width="2.5"/>';for(const d of [1,-1])for(let i=0;i<3;i++){const x=200+d*(26+i*38),y=323-(26+i*38)*.54;o+=`<path d="M${f(x)} ${f(y)}v-34q${d*9} -18 ${d*18} -${10}v34z" fill="#fffaf0" stroke="#a8691c"/>`}for(let i=0;i<9;i++)o+=`<circle cx="${84+i*13}" cy="${136+i*6.2}" r="3.4" fill="${gems[i%5]}"/><circle cx="${316-i*13}" cy="${136+i*6.2}" r="3.4" fill="${gems[(i+2)%5]}"/>`;let leaf='';for(let i=0,s=5;i<46;i++){s=s*16807%2147483647;const a=i*2.4,r=16+34*((s%97)/97),x=200+Math.cos(a)*r*1.15,y=184+Math.sin(a)*r*.8;leaf+=`<path d="M${f(x-6)} ${f(y)}q6 -7 12 0q-6 7 -12 0z" fill="${i%3?'#4f8a2c':'#7fae3a'}" transform="rotate(${i*47%180} ${f(x)} ${f(y)})"/>`}return o+leaf+cross(200,204,20,'#7a1f3c')})())
 ];
-let h=fs.readFileSync('src/index.src.html','utf8');arts.forEach((a,i)=>{h=h.replace(`<!--art${i}-->`,a)});
+// the ten lights with their names, for the panel
+const X=i=>[150+TEN[i][0]*88,22+(4-TEN[i][1])*74];
+const ten=`<svg class="ten" viewBox="0 0 300 352" role="img" aria-label="Ten lights joined by twenty-two paths. On the middle line, from the top: Crown, Beauty, Foundation, Kingdom. On the right: Wisdom, Mercy, Victory. On the left: Understanding, Strength, Splendor." fill="none"><path d="${PATHS.map(([a,b])=>`M${X(a)}L${X(b)}`).join('')}" stroke="#9fb2ff" stroke-opacity=".55" stroke-width="1.5"/>${TEN.map(([,,n],i)=>{const [x,y]=X(i),mid=i===5;return `<circle cx="${x}" cy="${y}" r="11" fill="${mid?'#ffc27a':'#dfe6ff'}"/><circle cx="${x}" cy="${y}" r="16" stroke="${mid?'#ffc27a':'#dfe6ff'}" stroke-opacity=".35"/><text x="${x}" y="${y+30}" text-anchor="middle" font-size="14.5" fill="#f3f1ff" stroke="#0c0f36" stroke-width="5" paint-order="stroke">${n}</text>`}).join('')}</svg>`;
+let h=fs.readFileSync('src/index.src.html','utf8').replace('<!--ten-->',ten);arts.forEach((a,i)=>{h=h.replace(`<!--art${i}-->`,a)});
 const out=await build({entryPoints:['src/scene/main.js'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'none',plugins:[{name:'glsl',setup(b){
   // the shaders are plain text to the bundler: take out their comments and line starts, which the browser doesn't need
   b.onLoad({filter:/src\/scene\/.*\.js$/},a=>({contents:fs.readFileSync(a.path,'utf8').replace(/`[^`]*void main\(\)[^`]*`/g,t=>t.replace(/[ \t]*\/\/[^\n]*/g,'').replace(/\n[ \t]+/g,'\n')),loader:'js'}))}}]});
