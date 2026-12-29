@@ -61,13 +61,13 @@ export function build(tallQ) {
   [['Height', .24, 1.62], ['Depth', .42, -2.05], ['Breadth', -1.42, .27], ['Length', 1.42, .27]].forEach(([n, x, y]) => tag(n, () => wp.set(x * UNIT, y * UNIT, 0), appear(5.5, 5.58, 5.8, 5.88)));
 
   // ---------- one frame ----------
-  let W = 1, Hh = 1, tall = tallQ.matches, room = [.6, .6], mid = 0, yaw = 0, pitch = 0, vy = 0, dragging = false, panelBox = null;
+  let W = 1, Hh = 1, tall = tallQ.matches, room = [.6, .6, .6], mid = 0, yaw = 0, pitch = 0, vy = 0, dragging = false, panelBox = null;
   const pos = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), sph = new THREE.Spherical(), heart = new THREE.Vector2();
   function size() {
     W = innerWidth; Hh = canvas.clientHeight || innerHeight; tall = tallQ.matches;
     gl.setPixelRatio(ratio); gl.setSize(W, Hh, false); const w = Math.round(W * ratio), h = Math.round(Hh * ratio);
     U.res.value.set(w, h); for (const l of tags) l.w = 0;
-    room = [...document.querySelectorAll('#s3 .words,#s5 .words')].map(e => clamp(e.offsetTop / Hh, .36, .8)); film.size(w, h); land_.size(w, h);
+    room = [...document.querySelectorAll('#s3 .words,#s4 .words,#s5 .words')].map(e => clamp(e.offsetTop / Hh, .36, .8)); film.size(w, h); land_.size(w, h);
   }
   const mul = (c, k) => c.map(x => x * k), mix = (a, b, t) => a.map((x, i) => lerp(x, b[i], t));
   function frame(s, t) {
@@ -75,15 +75,21 @@ export function build(tallQ) {
     const g = k => T[k](s);
     // camera: the picture sits beside the words on a wide screen and above them on a tall one
     // from the whispers to the cross, the middle of the picture is the middle of the space beside the words, or above them
-    const beside = clamp(.03 + 193 / W, .1, .2), short = clamp((760 - Hh) / 400), half = room[s < 4.5 ? 0 : 1] * Hh / 2, shift = tall ? 0 : lerp(g('shift'), beside, g('between')), asp = W / Hh;
-    let need = tall ? .93 / Math.min(asp, .93) * (asp > .75 ? 1.25 : 1) * g('back') * (1 + short * .8) : Math.max(1, .5 / (.34 * asp)) * g('wide');
+    const beside = clamp(.03 + 193 / W, .1, .2), short = clamp((760 - Hh) / 400), half = room[s < 4.2 ? 0 : s < 4.9 ? 1 : 2] * Hh / 2, shift = tall ? 0 : lerp(g('shift'), beside, g('between')), asp = W / Hh;
+    let need = tall ? .93 / Math.min(asp, .93) * (asp > .75 ? 1.25 : 1) * (1 + short * .8) : Math.max(1, .5 / (.34 * asp)) * g('wide');
     pos.set(...g('cam')); aim.set(...g('aim'));
-    let middle = half;
+    let middle = half, rise = 0;
+    const fit = g('fit');
+    if (fit > 0) {
+      const [high, c, verse] = g('frame'), px = Hh / (2 * pos.distanceTo(aim) * Math.tan(20 * Math.PI / 180) * need);
+      const from = lerp(14, tall ? 90 : 14, verse), to = tall ? Math.max(half * 2 - 8, from + 150) : Hh - lerp(12, Hh > 480 ? 88 : 60, verse), k = Math.max(.85, high * px / (to - from));
+      need *= lerp(1, k, fit); const at = (from + to) / 2 + (c - aim.y) * px / k; if (tall) middle = lerp(half, at, fit); else rise = fit * (.5 - at / Hh);
+    }
     if (tall && g('said') > 0) { // a verse stands over the ladder and the cross: make room for it under the top edge
       const high = 4 * UNIT * Hh / (2 * pos.distanceTo(aim) * Math.tan(20 * Math.PI / 180) * need), small = Math.max(1, high / (half * 2 - 116));
       need *= lerp(1, small, g('said')); middle = lerp(half, Math.max(half, 100 + high / small / 2), g('said'));
     }
-    const lift = tall ? lerp(g('lift') + short * .27, .5 - middle / Hh, g('above')) : 0;
+    const lift = tall ? lerp(g('lift') + short * .27, .5 - middle / Hh, g('above')) : rise;
     cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * need) * 180 / Math.PI; cam.aspect = asp;
     const lk = g('look'); sph.setFromVector3(tmp.copy(pos).sub(aim)); const far = sph.radius;
     sph.theta -= yaw * lk + .012 * Math.sin(t * .13); sph.phi = clamp(sph.phi - pitch * lk + .008 * Math.sin(t * .17 + 1), .15, 2.9); pos.copy(aim).add(tmp.setFromSpherical(sph));
@@ -103,8 +109,8 @@ export function build(tallQ) {
     // the pieces
     const nest = g('nest'); stones.frame(nest, g('solids'), t); sky.frame(g('orbits'), g('slip'), t, g('sunCol'));
     town.frame({ cu: g('cube'), gold: city_, fo: g('fold'), gates: g('gates'), clear: g('clear'), nest, spin: t * .22, level: base }, pos);
-    const wh = g('bands'), ey = g('eyes'); see.frame(wh, g('bend'), ey, g('throne'), t);
-    const su = g('sun'); sun.visible = su > .01; set(sun, 'alpha', Math.min(su, 1.3)); set(sun, 'size', 2.2 * su + .5); set(sun, 'col', g('sunCol')); set(sun, 'rays', lerp(1, .22, la)); sun.position.set(0, -1.35 * ey * wh, 0);
+    const wh = g('bands'), ey = g('eyes'), sink = g('sink'); see.frame(wh, g('bend'), ey, sink, g('throne'), t);
+    const su = g('sun'); sun.visible = su > .01; set(sun, 'alpha', Math.min(su, 1.3)); set(sun, 'size', 2.2 * su + .5); set(sun, 'col', g('sunCol')); set(sun, 'rays', lerp(1, .22, la)); sun.position.set(0, -1.35 * sink * wh, 0);
     const th = g('threads'), ga = g('gather'); threads.visible = th > .004; set(threads, 'alpha', th); set(threads, 'reveal', g('reach')); const sq = lerp(1, .85, ga); threads.scale.set(sq, sq, lerp(1, .1, ga));
     circuit.frame(g('ring'), g('open'), g('ringSize'));
     const dusk = g('dusk'), slim = g('slim'), bo = g('body'); wood.pose(wood.body, bo, dusk, slim, shr); wood.pose(image, bo * dy * ease((g('fold') - .6) / .4), dusk, slim, shr); wood.light(g('arms'));
