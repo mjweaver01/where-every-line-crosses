@@ -14,7 +14,7 @@ import { strand } from './strand.js';
 import { name } from './name.js';
 import { sefirot, TEN } from './sefirot.js';
 import { bush } from './bush.js';
-import { torus } from './torus.js';
+import { deep } from './deep.js';
 import { post } from './post.js';
 
 export { T };
@@ -42,7 +42,7 @@ export function build(tallQ) {
 
   const land_ = land(scene, opt), stones = crystals(scene, opt), sky = orrery(scene, opt), see = vision(scene, opt), wood = cross(scene, opt), folk = people(scene, opt), town = city(scene, opt);
   const threads = lines(tseg, ratio, { col: '#8fa8ff', col2: '#ffbf7a', col3: '#cdb6ff', width: .02, cap: 0, flow: 1, minW: .7, maxW: 3, power: 1.5 }); scene.add(threads);
-  const life = strand(scene, opt), circuit = torus(scene, opt);
+  const life = strand(scene, opt), circuit = deep(scene, opt);
   const image = wood.make(town.under, -2.5, .10, { depthTest: false });
   const ten = sefirot(scene, opt), letters = name(scene), thorn = bush(scene, opt);
   const sun = star('#fff0dc', 3); set(sun, 'rays', 1); sun.material.depthTest = false; scene.add(sun);
@@ -80,7 +80,7 @@ export function build(tallQ) {
     let need = tall ? .93 / Math.min(asp, .93) * (asp > .75 ? 1.25 : 1) * (1 + clamp((asp - .55) * .9, 0, .3) * (1 - g('between'))) * (1 + short * .8) : Math.max(1, .5 / (.34 * asp), .5 * Hh / ((.5 - shift) * W - 56)) * g('wide');
     pos.set(...g('cam')); aim.set(...g('aim'));
     let middle = half, rise = 0;
-    const fit = g('fit');
+    const fit = tall || s > 1 ? g('fit') : 0;
     if (fit > 0) {
       const [high, broad, c, over] = g('frame'), verse = tall && Hh < 601 ? 0 : over, px = Hh / (2 * pos.distanceTo(aim) * Math.tan(20 * Math.PI / 180) * need);
       const from = lerp(14, tall ? 90 : 14, verse), to = tall ? Math.max(half * 2 - 8, from + 150) : Hh - lerp(12, Hh > 480 ? 88 : 60, verse), side = tall ? W - 20 : 2 * ((.5 - shift) * W - 56), k = Math.max(.6, high * px / (to - from), broad * px / side);
@@ -113,7 +113,7 @@ export function build(tallQ) {
     const wh = g('bands'), ey = g('eyes'), sink = g('sink'); see.frame(wh, g('bend'), ey, sink, g('throne'), g('cloud'), g('gather'), t); thorn.frame(g('bush'));
     const su = g('sun'); sun.visible = su > .01; set(sun, 'alpha', Math.min(su, 1.3)); set(sun, 'size', 2.2 * su + .5); set(sun, 'col', g('sunCol')); set(sun, 'rays', lerp(1, .22, la)); sun.position.set(0, -1.35 * sink * wh, 0);
     const th = g('threads'), ga = g('drawn'); threads.visible = th > .004; set(threads, 'alpha', th); set(threads, 'reveal', g('reach')); const sq = lerp(1, .85, ga); threads.scale.set(sq, sq, lerp(1, .1, ga));
-    circuit.frame(g('ring'), g('open'), g('ringSize'));
+    circuit.frame(g('ring'), g('sea'), g('open'), g('ringSize') * (tall && s < 1 ? lerp(.84, 1, clamp((asp - .5) / .4)) : 1));
     const dusk = g('dusk'), slim = g('slim'), bo = g('body'); wood.pose(wood.body, bo, dusk, slim, shr); wood.pose(image, bo * dy * ease((g('fold') - .6) / .4), dusk, slim, shr); wood.light(g('arms'));
     folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol')); life.frame(g('strand'), g('untwist'), g('lights'), ga, g('meet'), t, cam); ten.frame(g('ten'), g('meet'), t);
 
