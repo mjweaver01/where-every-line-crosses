@@ -19,10 +19,9 @@ body{margin:0;color:var(--ink);font:400 18.5px/1.5 var(--text);overflow-x:clip;t
 #labels{overflow:hidden;pointer-events:none;z-index:1}
 #labels span{position:absolute;left:0;top:0;opacity:0;font:500 16px/1.25 var(--text);color:var(--night);text-shadow:0 0 10px rgb(6 8 34/.9),0 0 3px rgb(6 8 34/.7);white-space:nowrap}
 #labels .low{margin-top:20px;font-size:15px}
-#labels .voice{font:italic 400 21px/1.2 var(--head);max-width:min(12em,16vw);white-space:normal;width:max-content;text-align:center}
 main{position:relative;z-index:2}
 main section{position:relative;height:210vh}
-#s0{height:150vh}#s2,#s4{height:270vh}#s5,#s7{height:250vh}
+#s0{height:150vh}#s2,#s4{height:270vh}#s7{height:300vh}#s5{height:350vh}
 #s5,#s6{--veil:38 12 38}#s7,#last{--veil:9 32 84}
 .stick{position:sticky;top:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 .words{position:relative;width:min(100%,27.5rem)}
@@ -42,7 +41,26 @@ blockquote cite{display:block;margin-top:8px;font:400 16px/1.4 var(--text);opaci
 .down:hover{background:var(--night);color:var(--dark)}
 .hint{font-size:16px;margin:14px 0 0;opacity:.86}
 a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3px}
-#whispers{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+/* the five whispers hang in the picture, and each one opens a panel */
+#whispers{list-style:none;margin:0;padding:0}
+#whispers .more{display:none}
+#whispers .voice{padding:0;border:0;background:none;color:inherit;font:italic 400 21px/1.2 var(--head);cursor:pointer;text-decoration:underline dotted 1px rgb(243 241 255/.5);text-underline-offset:4px}
+#whispers .voice:hover{text-decoration-style:solid;text-decoration-color:currentColor}
+.live #whispers{height:0}
+.live #whispers span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.live #whispers .voice{position:fixed;left:0;top:0;opacity:0;visibility:hidden;width:max-content;max-width:calc(min(12em,16vw) + 12px);min-height:44px;padding:5px 6px;text-align:center;color:var(--night);text-shadow:0 0 10px rgb(6 8 34/.9),0 0 3px rgb(6 8 34/.7)}
+.live .voice q{quotes:none}
+.tap{font-size:16px;opacity:.86}
+#said{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:16px;border:0;background:none;color:var(--night)}
+#said[open]{display:grid;place-items:center}
+#said::backdrop{background:rgb(3 5 24/.62)}
+#said>div{width:min(100%,31rem);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:26px 30px 14px;background:rgb(12 15 54/.97);border:1px solid rgb(243 241 255/.3);border-radius:2px}
+#said blockquote{margin:0;font-size:25px}
+.caps{font-size:.8em;font-style:normal;letter-spacing:.04em}
+#said button{display:block;min-height:44px;margin:12px 0 0 auto;padding:0 8px;border:0;background:none;color:inherit;font:500 17px/1 var(--text);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+/* a verse that belongs to the picture: under it on a wide screen, over it on a tall one */
+.live .verse{position:fixed;left:var(--mid,67vw);bottom:20px;translate:-50% 0;width:min(25em,44vw);margin:0;text-align:center;font:italic 400 20px/1.25 var(--head);opacity:0;pointer-events:none;text-shadow:0 0 10px rgb(6 8 34/.9),0 0 3px rgb(6 8 34/.7)}
+.verse cite{display:block;margin-top:3px;font:400 15px/1.3 var(--text);opacity:.86}
 #last{height:100vh;height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 #last p{font:italic 400 clamp(29px,3.3vw,46px)/1.17 var(--head);width:min(100%,12.5em);margin:0;text-wrap:balance;position:relative}
 #last cite{display:block;font:400 17px/1.4 var(--text);margin-top:16px}
@@ -52,8 +70,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3p
 #rail [aria-current] i{background:currentColor;scale:1.45}
 #rail b{position:absolute;right:44px;white-space:nowrap;font:500 16px/1 var(--text);padding:8px 12px;background:rgb(var(--veil)/.86);opacity:0;pointer-events:none;transition:opacity .2s}
 #rail a:hover b,#rail a:focus-visible b{opacity:1}
-#pause{position:fixed;z-index:4;right:max(2vw,20px);bottom:14px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.75;cursor:pointer}
-#pause:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#controls{position:fixed;z-index:4;right:max(2vw,20px);bottom:14px;display:grid;justify-items:end}
+#controls button{min-height:44px;white-space:nowrap;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.75;cursor:pointer}
+#controls button:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 footer{position:relative;z-index:5;background:#fbeae0;color:#1d1535;padding:clamp(48px,7vw,96px) max(6vw,20px)}
 footer>div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 7vw;max-width:1180px;margin:auto}
 footer h2{font-size:clamp(32px,3.4vw,46px)}
@@ -72,25 +91,27 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   .words,#last p{max-width:100%}.words::before{width:auto}
   body{font-size:17.5px;line-height:1.42}h1{font-size:clamp(46px,12.4vw,76px)}h2{font-size:clamp(33px,8.4vw,46px)}
   p{margin-top:12px}blockquote{margin-top:16px;font-size:20px}
-  #labels .voice{font-size:18px;max-width:min(8.4em,38vw)}
+  #whispers .voice{font-size:18px}.live #whispers .voice{max-width:calc(min(8.4em,38vw) + 12px)}#said>div{padding:22px 22px 10px}#said blockquote{font-size:22px}
+  .live .verse{left:50%;bottom:auto;top:12px;width:min(21em,calc(100vw - 32px));font-size:17px;line-height:1.2}.verse cite{font-size:14px;margin-top:1px}
   footer>div{grid-template-columns:minmax(0,1fr)}
-  #rail{display:none}
+  #rail{display:none}#controls{display:flex;gap:22px}
 }
-@media (max-height:760px) and (max-width:820px) and (max-aspect-ratio:4/3){#labels .voice{font-size:16px}}
-@media (max-width:340px){#labels .voice{font-size:15px}}
+@media (max-height:760px) and (max-width:820px) and (max-aspect-ratio:4/3){#whispers .voice{font-size:16px}}
+@media (max-width:340px){#whispers .voice{font-size:15px}}
 @media (max-height:720px) and (max-width:820px){body{font-size:16.5px}h2{font-size:31px}blockquote{font-size:18px;margin-top:12px}p{margin-top:9px}}
 @media (max-height:640px) and (min-width:821px){body{font-size:17px}h2{font-size:38px}p{margin-top:12px}blockquote{margin-top:14px;font-size:20px}}
 /* where lines pass behind the words, a deeper shade */
 @media (min-aspect-ratio:21/20) and (min-width:821px){.live :is(#s0,#s3) .words::before{background:radial-gradient(closest-side,rgb(var(--veil)/.86),rgb(var(--veil)/.7) 60%,rgb(var(--veil)/0))}}
 /* a phone on its side: words and picture stay side by side */
-@media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#labels .voice{font-size:15px}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}}
+@media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#whispers .voice{font-size:15px}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}}
 /* no 3D here: the same story in still drawings */
-.flat #scene,.flat #labels,.flat #pause{display:none}
+.flat #scene,.flat #labels,.flat #controls,.tune{display:none}
+.sings:not(.flat) .tune{display:block}
 .flat main section{height:auto!important}.flat .hint{display:none}
 .flat .stick,.flat #last{position:relative;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;padding-block:clamp(48px,8vw,110px);background:var(--bg,#101c66)}
 .flat .still{display:block;width:100%;max-width:560px;height:auto;justify-self:center}
-.flat #whispers{position:static;width:auto;height:auto;clip-path:none;list-style:none}
-.flat #whispers li{margin-top:10px;font:italic 400 20px/1.3 var(--head)}
+.flat .verse{font:italic 400 21px/1.3 var(--head)}
+.flat #whispers li{margin-top:10px}.flat #whispers span{display:block;font-size:16px;opacity:.86}.flat #whispers .voice{display:block;white-space:normal;padding-top:8px;font-size:20px;min-height:44px;text-align:left;transform:none!important;opacity:1!important;visibility:visible!important}
 .flat #s3 .stick{--bg:#070b30}.flat #s4 .stick{--bg:#231b52}.flat #s5 .stick{--bg:#6d2f58}.flat #s6 .stick{--bg:#7d3a62}
 .flat #s7 .stick,.flat #last{--bg:#ffe6d6;--ink:var(--dark)}.flat #s7,.flat #last{color:var(--dark)}.flat #last{height:auto}
 @media (max-width:820px){.flat .stick{grid-template-columns:minmax(0,1fr)}.flat .still{order:-1;max-width:380px}}
@@ -107,6 +128,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>Every true thing anyone has ever found is a whisper of one Word. Follow the whispers far enough, and they all cross at one place.</p>
   <a class="down" href="#s1">Follow the line</a>
   <p class="hint">Scroll to go on. Drag to look around.</p>
+  <p class="verse" data-at="-2 -1 .5 .64">“For of him, and through him, and to him, are all things.”<cite>Romans 11:36</cite></p>
 </div><!--art0--></div></section>
 
 <section id="s1"><div class="stick"><div class="words">
@@ -120,6 +142,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <h2>A beautiful pattern is not yet the truth</h2>
   <p>Kepler nested the five solids between the planets and thought he had seen God’s plan. The sky did not fit. Later, eight minutes of arc made him give up the circles too.</p>
   <p>The whisper is real. But we can mishear it.</p>
+  <p class="tune">Kepler wrote each planet a tune, too.</p>
   <blockquote>“…these eight minutes alone will lead us along a path to the reform of the whole of Astronomy.”<cite>Kepler, <i>Astronomia nova</i>, chapter 19</cite></blockquote>
 </div><!--art2--></div></section>
 
@@ -128,12 +151,18 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>Job calls all of creation a whisper of God. Paul finds an altar in Athens to a God nobody there can name, and he quotes the Greeks’ own poets back to them.</p>
   <p>It comes from everywhere: from the stars, from the prophets, from the strand coiled in every cell. And none of it, by itself, has arrived.</p>
   <blockquote>“Lo, these are parts of his ways: but how little a portion is heard of him?”<cite>Job 26:14</cite></blockquote>
+  <p class="tap">Open a whisper to see where it comes from.</p>
   <ul id="whispers">
-    <li><q>To the unknown God</q> An altar in Athens, Acts 17:23</li>
-    <li><q>For we are also his offspring</q> The Greeks’ own poets, Acts 17:28</li>
-    <li><q>Wherever truth may be found, it belongs to his Master</q> Augustine</li>
-    <li><q>Their line is gone out through all the earth</q> Psalm 19:4</li>
-    <li><q>Geometry is one and eternal shining in the mind of God</q> Kepler</li>
+    <li><button type="button" class="voice" aria-haspopup="dialog"><q>To the unknown God</q></button> <span>An altar in Athens, Acts 17:23</span>
+      <div class="more"><blockquote>“For as I passed by, and beheld your devotions, I found an altar with this inscription, <span class="caps">TO THE UNKNOWN GOD</span>. Whom therefore ye ignorantly worship, him declare I unto you.”<cite>Paul, Acts 17:23</cite></blockquote><p>Paul does not mock the altar. He starts from it, and tells Athens who it is they have been reaching for.</p></div></li>
+    <li><button type="button" class="voice" aria-haspopup="dialog"><q>For we are also his offspring</q></button> <span>The Greeks’ own poets, Acts 17:28</span>
+      <div class="more"><blockquote>“For in him we live, and move, and have our being; as certain also of your own poets have said, For we are also his offspring.”<cite>Paul, Acts 17:28</cite></blockquote><p>The poet is Aratus, who wrote about the stars some three hundred years before Paul. Aratus meant Zeus. Paul hears something truer in the line.</p></div></li>
+    <li><button type="button" class="voice" aria-haspopup="dialog"><q>Wherever truth may be found, it belongs to his Master</q></button> <span>Augustine</span>
+      <div class="more"><blockquote>“Nay, but let every good and true Christian understand that wherever truth may be found, it belongs to his Master…”<cite>Augustine, <i>On Christian Doctrine</i> II.18</cite></blockquote><p>Augustine is writing about what Christians may learn from pagans. If a thing is true, it was God’s before they found it.</p></div></li>
+    <li><button type="button" class="voice" aria-haspopup="dialog"><q>Their line is gone out through all the earth</q></button> <span>Psalm 19:4</span>
+      <div class="more"><blockquote>“Their line is gone out through all the earth, and their words to the end of the world.”<cite>Psalm 19:4</cite></blockquote><p>This is the sky speaking, every day and every night. Paul borrows the verse in Romans 10:18, when he asks whether everyone has heard.</p></div></li>
+    <li><button type="button" class="voice" aria-haspopup="dialog"><q>Geometry is one and eternal shining in the mind of God</q></button> <span>Kepler</span>
+      <div class="more"><blockquote>“Geometry is one and eternal shining in the mind of God. That share in it accorded to men is one of the reasons that Man is the image of God.”<cite>Kepler, <i>Conversation with the Sidereal Messenger</i>, 1610</cite></blockquote><p>Kepler wrote this in an open letter to Galileo, who had just seen moons going around Jupiter.</p></div></li>
   </ul>
 </div><!--art3--></div></section>
 
@@ -149,6 +178,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>The whisper became a man, and the man was lifted up. This is where every line comes in.</p>
   <p>Gregory of Nyssa saw four arms going out from one point, “where the whole converges upon itself”. Height, depth, breadth and length: that is the size of the love of Christ.</p>
   <blockquote>“Jesus Christ is the end of all, and the centre to which all tends.”<cite>Pascal, <i>Pensées</i> 555</cite></blockquote>
+  <p class="verse" data-at="5.09 5.14 5.24 5.28">“Hereafter ye shall see heaven open, and the angels of God ascending and descending upon the Son of man.”<cite>John 1:51, of the ladder in Genesis 28:12</cite></p>
+  <p class="verse" data-at="5.29 5.33 5.46 5.53">“The circle returns upon itself and is bound. The cross opens its arms to the four winds.”<cite>G. K. Chesterton, <i>Orthodoxy</i>, chapter 2</cite></p>
 </div><!--art5--></div></section>
 
 <section id="s6"><div class="stick"><div class="words">
@@ -163,6 +194,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>At the end the whole city is a cube, like the Holy of Holies in Solomon’s temple. It has no temple in it, and it needs no sun. In the midst of the throne stands a Lamb as it had been slain.</p>
   <p>The center does not change, even in heaven. So stand there now.</p>
   <blockquote>“The length and the breadth and the height of it are equal.”<cite>Revelation 21:16</cite></blockquote>
+  <p class="verse" data-at="7.56 7.66 7.95 8.2">“…and the leaves of the tree were for the healing of the nations.”<cite>Revelation 22:2</cite></p>
 </div><!--art7--></div></section>
 </main>
 <div id="last" style="position:relative;z-index:2"><p>“And I, if I be lifted up from the earth, will draw all men unto me.”<cite>John 12:32</cite></p></div>
@@ -171,21 +203,27 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <div>
   <h2>Scripture and sources</h2>
   <ul>
-    <li>Scripture is from the King James Version: Job 26:14, Psalm 19:4, Ezekiel 1:16, 18 and 26, John 12:32, Acts 17:23 and 28, Romans 9:2 to 5, Ephesians 3:18 to 19, Revelation 5:6 and 21:16 to 23.</li>
+    <li>Scripture is from the King James Version: Genesis 28:12, Job 26:14, Psalm 19:4, Ezekiel 1:16, 18 and 26, John 1:51 and 12:32, Acts 17:23 and 28, Romans 9:2 to 5, 10:18 and 11:36, Ephesians 3:18 to 19, Revelation 5:6, 21:16 to 23 and 22:2.</li>
     <li>Plato, <i>Timaeus</i> 36b and 55c, translated by Benjamin Jowett. <a href="https://www.gutenberg.org/cache/epub/1572/pg1572.txt">Read the Timaeus</a></li>
     <li>Johannes Kepler, <i>Astronomia nova</i> (1609) and <i>Conversation with the Sidereal Messenger</i> (1610), translated by J. V. Field. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/quotations/">Read the quotations</a></li>
-    <li>Augustine, <i>On Christian Doctrine</i> II.18</li>
+    <li>Kepler, <i>Harmonices Mundi</i> (1619), book V, chapters 6 and 7, for the planets’ tunes and their chord. <a href="https://sacred-texts.com/astro/how/how07.htm">Read the tunes</a></li>
+    <li>Augustine, <i>On Christian Doctrine</i> II.18, translated by J. F. Shaw. <a href="https://logoslibrary.org/augustine/doctrine/218.html">Read the chapter</a></li>
     <li>Justin Martyr, <i>First Apology</i> 60. <a href="https://logoslibrary.org/justin/apology1/60.html">Read the chapter</a></li>
     <li>Gregory of Nyssa, <i>The Great Catechism</i> 32</li>
     <li>Athanasius, <i>On the Incarnation</i> 25</li>
     <li>Blaise Pascal, <i>Pensées</i> 555, translated by W. F. Trotter</li>
+    <li>G. K. Chesterton, <i>Orthodoxy</i> (1908), chapter 2</li>
   </ul>
 </div>
 <div>
   <h2>About the pictures</h2>
   <p>The nested solids keep Kepler’s own order and proportions. The ellipses are drawn far more stretched than the real orbits, so that you can see them.</p>
+  <p>The ring of light on the first screen is our own picture. No scripture names that shape. It stands for Romans 11:36, and it opens at the cross because a circle closes and a cross does not.</p>
+  <p>In the music, each planet’s notes are Kepler’s, and so is the chord of all six at the cross. The speeds, the sound and the way the voices come in are ours. Kepler meant this music for the mind, not the ear.</p>
+  <p>DNA is not Jacob’s ladder. That is a likeness we drew. But Jesus does take the ladder in Jacob’s dream for himself.</p>
   <p>Plato was not writing about the cross. Finding it in his X is Justin’s reading, and a Christian one.</p>
   <p>Six squares laid out as a cross do fold up into a cube. Using that to carry the cross into the city is a picture, and not a proof.</p>
+  <p>Revelation puts the tree of life in the city, by its river. Growing the tree out of the cross is an old Christian picture, and not what the text says.</p>
   <a class="top" href="#s0">Back to the beginning</a>
 </div>
 </div></footer>
@@ -193,7 +231,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <nav id="rail" aria-label="Parts">
 <a href="#s0" aria-label="Beginning"><i></i><b>Beginning</b></a><a href="#s1" aria-label="Found, not made"><i></i><b>Found, not made</b></a><a href="#s2" aria-label="A beautiful pattern"><i></i><b>A beautiful pattern</b></a><a href="#s3" aria-label="How small a whisper"><i></i><b>How small a whisper</b></a><a href="#s4" aria-label="The crossing"><i></i><b>The crossing</b></a><a href="#s5" aria-label="The cross"><i></i><b>The cross</b></a><a href="#s6" aria-label="Two hands"><i></i><b>Two hands</b></a><a href="#s7" aria-label="The Lamb in the midst"><i></i><b>The Lamb in the midst</b></a>
 </nav>
-<button id="pause" type="button" hidden>Pause motion</button>
+<dialog id="said" aria-label="Where this whisper comes from"><div><div class="told"></div><button type="button">Close</button></div></dialog>
+<div id="controls"><button id="music" type="button" hidden>Play music</button><button id="pause" type="button" hidden>Pause motion</button></div>
 <script type="module">
 /*scene*/</script>
 </body>

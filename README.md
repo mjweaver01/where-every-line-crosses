@@ -6,6 +6,8 @@ A scroll-through 3D presentation of the homily [Where Every Line Crosses](https:
 
 `index.html` is the whole site in one file: open it in a browser, or run `npm start` and open the address it prints. Only the two fonts come from the web. Without WebGL the page shows still pictures instead.
 
+A paragraph with the class `verse` belongs to a picture: its `data-at` says when it comes and goes along s.
+
 A link that ends in `#at-562` opens the page at s = 5.62 (see `story.js` below).
 
 ## Change it
@@ -16,7 +18,7 @@ A link that ends in `#at-562` opens the page at s = 5.62 (see `story.js` below).
   - `main.js` ties it to the page: scroll, keys, pause, reduced motion
   - `engine.js` puts the pieces together and draws a frame
   - `kit.js` and `glsl.js` hold what the pieces share: the lines of light, the surrounding light, the shading
-  - `crystals.js` (the five solids), `orrery.js` (Kepler), `vision.js` (Plato's X, the wheels, the throne), `cross.js`, `land.js` (sky, hill, grass, sea), `people.js`, `city.js`, `particles.js`
+  - `torus.js` (the ring of light that opens into the four arms), `crystals.js` (the five solids), `orrery.js` (Kepler), `vision.js` (Plato's X, the wheels, the throne), `strand.js` (the strand of life and Jacob's ladder), `cross.js`, `land.js` (sky, hill, grass, sea), `people.js`, `city.js`, `tree.js` (the tree of life), `music.js` (Kepler's planet tunes, made in the browser), `particles.js`
   - `post.js` is the finish: bloom, shafts of light, tone mapping
 - `src/build.mjs`: draws the still pictures, packs the scene and writes `index.html`
 
