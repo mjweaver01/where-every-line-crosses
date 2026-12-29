@@ -18,9 +18,11 @@ const folk=d=>{let o='';for(let i=0;i<16;i++){const x=200+d*(88+(i*37%92)),y=318
 // a ring of light seen from the side: every line goes out from the centre, around, and back in
 const torus=()=>{let d='';for(const k of [-1,-.82,-.55,-.24,.24,.55,.82,1])for(const L of [92,128,166]){let p='';for(let i=0;i<=40;i++){const t=i/40*Math.PI,s=Math.sin(t);p+=`${i?'L':'M'}${f(200+k*L*s*s*s)} ${f(200-Math.cos(t)*1.3*L*s*s+Math.sqrt(1-k*k)*L*s*s*s*.22)}`}d+=p}return `<path d="${d}" stroke="#c3cdff" stroke-opacity=".5"/>`};
 const gems=['#c4163a','#1d49d6','#119a6b','#9a4fd6','#f08b33'];
+// a small tree: stems that rise together and part, and leaves
+const sapling=()=>{let o='';for(let i=0;i<7;i++){const d=(i-3)/3;o+=`<path d="M${f(200+d*30)} 246Q${f(200+d*7)} 240 ${f(200+d*4)} 214Q${f(200-d*4)} 196 ${f(200-d*36)} ${f(172-12*Math.cos(d*2))}" stroke="#c08a55" stroke-width="3"/>`}for(let i=0,s=5;i<70;i++){s=s*16807%2147483647;const a=i*2.4,r=Math.sqrt((s%97)/97),x=200+Math.cos(a)*r*46,y=172+Math.sin(a)*r*28;o+=`<path d="M${f(x-6)} ${f(y)}q6 -7 12 0q-6 7 -12 0z" fill="${i%3?'#6fae3c':'#a9c94a'}" transform="rotate(${i*47%180} ${f(x)} ${f(y)})"/>`}return o};
 const arts=[
  svg('The five solids nested inside one another, in a ring of light that leaves the centre and comes back to it',rays(28,150,196,.3)+torus()+nest(34)),
- svg('The five regular solids: fire, air, water, earth and the whole',['whole','fire','air','cube','water'].map(ring).join('')),
+ svg('The five regular solids in a ring, fire, air, water, earth and the whole, and a small tree in the middle',['whole','fire','air','cube','water'].map(ring).join('')+sapling()),
  svg('Kepler’s solids nested between the spheres of the planets',nest(62)),
  svg('Faint lines coming in from every direction, none of them reaching the middle',rays(64,70,198,.55,11)),
  svg('A wheel in the middle of a wheel, full of eyes, and above it a throne with a figure of light',wheel(120,96,-12)+wheel(44,112,16)+'<rect x="180" y="50" width="40" height="62" rx="8" fill="#2c5be0" stroke="#a9c8ff"/><circle cx="200" cy="66" r="7" fill="#fff3dd"/><path d="M188 104q0 -28 12 -28t12 28z" fill="#ffd9a0"/><path d="M146 100a56 56 0 0 1 108 0" stroke="#ff9d86" stroke-width="5"/><path d="M152 101a50 50 0 0 1 96 0" stroke="#9fd0ff" stroke-width="5"/>'),

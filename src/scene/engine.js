@@ -9,7 +9,7 @@ import { cross, UNIT } from './cross.js';
 import { land } from './land.js';
 import { people } from './people.js';
 import { city } from './city.js';
-import { tree } from './tree.js';
+import { tree, garden } from './tree.js';
 import { particles } from './particles.js';
 import { strand } from './strand.js';
 import { torus } from './torus.js';
@@ -43,6 +43,7 @@ export function build(tallQ) {
   const life = strand(scene, opt), circuit = torus(scene, opt);
   const image = wood.make(town.under, -2.5, .10, { depthTest: false });
   const bough = tree(scene, town.under, opt);
+  const eden = garden(scene, opt);
   const sun = star('#fff0dc', 3); set(sun, 'rays', 1); sun.material.depthTest = false; scene.add(sun);
   const dust = particles(scene, { ...opt, kinds: stones.kinds, threadPts, flames: folk.flames }), film = post(gl, opt);
 
@@ -105,7 +106,7 @@ export function build(tallQ) {
     const th = g('threads'), ga = g('gather'); threads.visible = th > .004; set(threads, 'alpha', th); set(threads, 'reveal', g('reach')); const sq = lerp(1, .85, ga); threads.scale.set(sq, sq, lerp(1, .1, ga));
     circuit.frame(g('ring'), g('open'), g('ringSize'));
     const dusk = g('dusk'), slim = g('slim'), bo = g('body'); wood.pose(wood.body, bo, dusk, slim, shr); wood.pose(image, bo * dy * ease((g('fold') - .6) / .4), dusk, slim, shr); wood.light(g('arms'));
-    bough.frame(g('bloomed')); folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol')); life.frame(g('strand'), g('untwist'), g('lights'), ga, t, cam);
+    bough.frame(g('bloomed')); eden.frame(g('eden'), g('edenA'), t); folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol')); life.frame(g('strand'), g('untwist'), g('lights'), ga, t, cam);
 
     // draw: the soft sky small, the scene in full, then the finish
     const c = tmp.set(0, sun.position.y, 0).project(cam); heart.set(c.x * .5 + .5, c.y * .5 + .5);
