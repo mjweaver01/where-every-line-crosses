@@ -78,6 +78,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 }
 @media (max-height:720px) and (max-width:820px){body{font-size:16.5px}h2{font-size:31px}blockquote{font-size:18px;margin-top:12px}p{margin-top:9px}}
 @media (max-height:640px) and (min-width:821px){body{font-size:17px}h2{font-size:38px}p{margin-top:12px}blockquote{margin-top:14px;font-size:20px}}
+/* where lines pass behind the words, a deeper shade */
+@media (min-aspect-ratio:21/20) and (min-width:821px){.live :is(#s0,#s3) .words::before{background:radial-gradient(closest-side,rgb(var(--veil)/.86),rgb(var(--veil)/.7) 60%,rgb(var(--veil)/0))}}
 /* a phone on its side: words and picture stay side by side */
 @media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#labels .voice{font-size:15px;max-width:11em}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}}
 /* no 3D here: the same story in still drawings */
