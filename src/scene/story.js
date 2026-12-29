@@ -44,14 +44,14 @@ export const T = {
   ]),
   // on a tall screen: how far above the middle, and how much further back
   lift: track([[2, .165], [2.35, .225], [2.75, .225], [3.1, .165], [5.9, .165], [8.3, .2], [8.95, .19], [9.2, .15], [10.1, .15], [11, .16]]),
-  // from the strand to the Name, each picture is fitted into the free part of the screen
-  fit: track([[4.02, 0], [4.14, 1], [8.93, 1], [8.99, 0]]),
-  frame: track([[4.5, [5.2, 2.7, 0, 0]], [4.64, [12, 3, .5, 0]], [4.96, [12, 3, .5, 0]], [5.08, [5.2, 3.7, -.12, 0]], [5.68, [5.2, 3.7, -.12, 0]], [5.8, [6.7, 3.2, 0, 0]], [5.96, [6.7, 3.2, 0, 0]], [6.12, [10.6, 0, 0, 0]], [6.7, [10.6, 0, 0, 0]],
+  // on a tall screen the first picture, and on every screen those from the strand to the Name, are fitted into the free part of the screen
+  fit: track([[.55, 1], [.8, 0], [4.02, 0], [4.14, 1], [8.93, 1], [8.99, 0]]),
+  frame: track([[.8, [6.3, 7.2, .1, 1]], [2, [5.2, 2.7, 0, 0]], [4.5, [5.2, 2.7, 0, 0]], [4.64, [12, 3, .5, 0]], [4.96, [12, 3, .5, 0]], [5.08, [5.2, 3.7, -.12, 0]], [5.68, [5.2, 3.7, -.12, 0]], [5.8, [6.7, 3.2, 0, 0]], [5.96, [6.7, 3.2, 0, 0]], [6.12, [10.6, 0, 0, 0]], [6.7, [10.6, 0, 0, 0]],
     [7.1, [6.9, 0, 0, 1]], [7.48, [6.9, 0, 0, 1]], [7.6, [11.9, 0, 1.05, 0]], [7.91, [11.9, 0, 1.05, 0]], [8.08, [5.8, 5, .1, 0]], [8.34, [5.8, 5, .1, 0]], [8.44, [4.6, 8, 0, 1]]]),   // how high, how wide, where its middle is, and whether a verse needs room
   // on a wide screen: how far to the right
   shift: track([[9.95, .17], [10.2, .2], [10.8, .2], [11, .17]]),
   between: track([[2.96, 0], [3.2, 1], [9.9, 1], [10.15, 0]]),
-  above: track([[2.96, 0], [3.2, 1], [9.9, 1], [10.15, 0]]),
+  above: track([[.55, 1], [.8, 0], [2.96, 0], [3.2, 1], [9.9, 1], [10.15, 0]]),
   said: track([[9.02, 0], [9.12, 1], [9.7, 1], [9.82, 0]]),                          // while a verse stands over the picture
   wide: track([[9.95, 1], [10.2, 1.1], [10.8, 1.1], [11, 1]]),
   look: track([[9.1, 1], [9.4, .12], [10.85, .2], [11.3, 1]]),                       // how far a drag turns the view
@@ -83,7 +83,7 @@ export const T = {
   gold: track([[3, 0], [10, 1]]),
   gates: track([[11.24, 0], [11.42, 1]]),
   clear: track([[11.4, 0], [11.74, 1]]),                                              // the walls clear, and the cross is seen in the midst
-  orbits: track([[.55, .55], [.8, 0], [1.95, 0], [2.18, 1], [2.88, 1], [3.02, 0]]),
+  orbits: track([[1.95, 0], [2.18, 1], [2.88, 1], [3.02, 0]]),
   bands: track([[5.97, 0], [6.12, 1], [7.93, 1], [8, 0]]),
   ten: track([[5.03, 0], [5.28, 1], [5.95, 1], [6.03, 0]]),                         // the ten lights of the Kabbalah tree
   meet: track([[5.6, 0], [5.72, 1], [6.1, 1], [6.2, 0]]),                           // the strand and the tree lie one over the other: the sides of the ladder are the outer columns, and its rungs are the paths across
@@ -96,9 +96,10 @@ export const T = {
   throne: track([[7.5, 0], [7.59, 1], [7.9, 1], [7.96, 0]]),
   name: track([[8.36, 0], [8.48, 1]]),                                              // the four letters take light, one after another
   into: track([[8.68, 0], [8.8, .22], [8.92, .26], [9, 1]]),                                              // and the light behind them rises, and becomes the centre
-  ring: track([[.5, .9], [.85, 0], [8.995, 0], [9.08, .8], [9.34, .9], [9.5, 0]]),        // the ring of light
-  open: track([[9.2, 0], [9.42, 1]]),                                               // 0: every line closes. 1: four arms that do not
-  ringSize: track([[1, .84], [9, 1.5]]),
+  ring: track([[.5, .9], [.85, 0], [8.995, 0], [9.08, .8], [9.34, .9], [9.5, 0]]),        // the circle of light on the deep
+  sea: track([[.5, 1], [.8, 0], [8.995, 0], [9.08, .8], [9.18, .7], [9.27, 0]]),    // and the dark water it is drawn on
+  open: track([[9.21, 0], [9.32, .62], [9.38, .7], [9.48, 1]]),                                               // 0: the circle, and the lines on the water. 1: four arms that go past it
+  ringSize: track([[1, .77], [9, 1.35], [9.2, 1.35], [9.34, 1.05]]),
   strand: track([[2.99, 0], [3.12, 1], [4.95, 1], [5.04, 0], [5.66, 0], [5.74, 1], [5.95, 1], [6.04, 0], [9, 0], [9.06, 1], [9.31, 1], [9.42, 0]]),
   untwist: track([[4.47, 0], [4.61, 1], [5.045, 1], [5.05, 0], [5.69, 0], [5.82, 1]]),                                           // 0: the strand of life. 1: Jacob's ladder
   lights: track([[4.6, 0], [4.7, 1], [4.93, 1], [5, 0], [5.8, 0], [5.87, .55], [5.94, .55], [6, 0], [9.06, 0], [9.14, 1], [9.36, 1], [9.5, 0]]),                        // going up and coming down on it
@@ -117,6 +118,6 @@ export const T = {
   partCol: track([[.7, '#b8c8ff'], [1.6, '#cfe0ff'], [2.3, '#ffdcae'], [3.2, '#c8d6ff'], [5.8, '#d8dcff'], [6.9, '#ffa870'], [8.7, '#ffa266'], [9.2, '#ffe3dc'], [9.6, '#ffd09a'], [11.1, '#ffedc4']])
 };
 // where the still pictures stand for people who have asked for less motion
-export const STILLS = [.5, 1.5, 2.36, 2.74, 3.5, 4.28, 4.78, 5.3, 5.54, 5.86, 6.45, 7.28, 7.76, 8.22, 8.56, 8.84, 9.2, 9.62, 10.5, 11.78];
+export const STILLS = [.5, 1.5, 2.36, 2.74, 3.5, 4.28, 4.78, 5.3, 5.54, 5.86, 6.45, 7.28, 7.76, 8.22, 8.56, 8.84, 9.2, 9.345, 9.62, 10.5, 11.78];
 // where the links and the arrow keys stop: an idea with several pictures gets a stop for each
-export const STOPS = [.33, 1.5, 2.36, 2.76, 3.5, 4.28, 4.78, 5.3, 5.54, 5.86, 6.45, 7.28, 7.76, 8.22, 8.56, 8.84, 9.2, 9.62, 10.5, 11.78];
+export const STOPS = [.33, 1.5, 2.36, 2.76, 3.5, 4.28, 4.78, 5.3, 5.54, 5.86, 6.45, 7.28, 7.76, 8.22, 8.56, 8.84, 9.2, 9.345, 9.62, 10.5, 11.78];
