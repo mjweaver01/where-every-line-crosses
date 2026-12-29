@@ -12,6 +12,7 @@ import { city } from './city.js';
 import { tree, garden } from './tree.js';
 import { particles } from './particles.js';
 import { strand } from './strand.js';
+import { name } from './name.js';
 import { sefirot } from './sefirot.js';
 import { torus } from './torus.js';
 import { post } from './post.js';
@@ -45,7 +46,7 @@ export function build(tallQ) {
   const image = wood.make(town.under, -2.5, .10, { depthTest: false });
   const bough = tree(scene, town.under, opt);
   const eden = garden(scene, opt);
-  const ten = sefirot(scene, opt);
+  const ten = sefirot(scene, opt), letters = name(scene);
   const sun = star('#fff0dc', 3); set(sun, 'rays', 1); sun.material.depthTest = false; scene.add(sun);
   const dust = particles(scene, { ...opt, kinds: stones.kinds, threadPts, flames: folk.flames }), film = post(gl, opt);
 
@@ -82,8 +83,8 @@ export function build(tallQ) {
     pos.set(...g('cam')); aim.set(...g('aim'));
     let middle = half;
     if (tall && g('said') > 0) { // a verse stands over the ladder and the cross: make room for it under the top edge
-      const high = 4 * UNIT * Hh / (2 * pos.distanceTo(aim) * Math.tan(20 * Math.PI / 180) * need), small = Math.max(1, high / (half * 2 - 94));
-      need *= lerp(1, small, g('said')); middle = lerp(half, Math.max(half, 80 + high / small / 2), g('said'));
+      const high = 4 * UNIT * Hh / (2 * pos.distanceTo(aim) * Math.tan(20 * Math.PI / 180) * need), small = Math.max(1, high / (half * 2 - 116));
+      need *= lerp(1, small, g('said')); middle = lerp(half, Math.max(half, 100 + high / small / 2), g('said'));
     }
     const lift = tall ? lerp(g('lift') + short * .27, .5 - middle / Hh, g('above')) : 0;
     cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * need) * 180 / Math.PI; cam.aspect = asp;
@@ -120,7 +121,7 @@ export function build(tallQ) {
       ten.root.position.set(grove.x / W * 2 - 1, 1 - grove.y / Hh * 2, o.z).unproject(cam); ten.root.scale.setScalar(h * per / 4.7);
       if (h !== grove.h) { grove.h = h; plate.style.paddingTop = h + 'px'; plate.style.minWidth = Math.round(h * .6) + 'px'; for (const l of tags) if (l.tree) l.w = 0; }
     }
-    ten.frame(gr, t, cam);
+    ten.frame(gr, t, cam); letters.frame(g('name'), g('into'), t);
 
     // draw: the soft sky small, the scene in full, then the finish
     const c = tmp.set(0, sun.position.y, 0).project(cam); heart.set(c.x * .5 + .5, c.y * .5 + .5);

@@ -4,6 +4,7 @@ import fs from 'fs';
 import { build } from 'esbuild';
 import * as THREE from 'three';
 import {TEN,PATHS} from './scene/sefirot.js';
+import {NAME} from './scene/name.js';
 const f=x=>(+x).toFixed(1), P=(v,k,cx=200,cy=200)=>[cx+v.x*k,cy-v.y*k];
 const edges=(g,rot,k,cx,cy,col,w=1.6)=>{const p=new THREE.EdgesGeometry(g,1).attributes.position;let d='';for(let i=0;i<p.count;i+=2){const a=new THREE.Vector3().fromBufferAttribute(p,i).applyEuler(rot),b=new THREE.Vector3().fromBufferAttribute(p,i+1).applyEuler(rot),A=P(a,k,cx,cy),B=P(b,k,cx,cy);d+=`M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}`}return `<path d="${d}" stroke="${col}" stroke-width="${w}"/>`};
 const G={cube:new THREE.BoxGeometry(2/3**.5,2/3**.5,2/3**.5),fire:new THREE.TetrahedronGeometry(1),whole:new THREE.DodecahedronGeometry(1),water:new THREE.IcosahedronGeometry(1),air:new THREE.OctahedronGeometry(1)};
@@ -23,7 +24,7 @@ const gems=['#c4163a','#1d49d6','#119a6b','#9a4fd6','#f08b33'];
 const sapling=()=>{let o='';for(let i=0;i<7;i++){const d=(i-3)/3;o+=`<path d="M${f(200+d*30)} 246Q${f(200+d*7)} 240 ${f(200+d*4)} 214Q${f(200-d*4)} 196 ${f(200-d*36)} ${f(172-12*Math.cos(d*2))}" stroke="#c08a55" stroke-width="3"/>`}for(let i=0,s=5;i<70;i++){s=s*16807%2147483647;const a=i*2.4,r=Math.sqrt((s%97)/97),x=200+Math.cos(a)*r*46,y=172+Math.sin(a)*r*28;o+=`<path d="M${f(x-6)} ${f(y)}q6 -7 12 0q-6 7 -12 0z" fill="${i%3?'#6fae3c':'#a9c94a'}" transform="rotate(${i*47%180} ${f(x)} ${f(y)})"/>`}return o};
 const arts=[
  svg('The five solids nested inside one another, in a ring of light that leaves the centre and comes back to it',rays(28,150,196,.3)+torus()+nest(34)),
- svg('The five regular solids in a ring, fire, air, water, earth and the whole, and a small tree in the middle',['whole','fire','air','cube','water'].map(ring).join('')+sapling()),
+ svg('The five regular solids in a ring, fire, air, water, earth and the whole, and a small tree in the middle',['whole','fire','air','cube','water'].map(ring).join('')+`<g transform="translate(28 38) scale(.86)">${sapling()}</g>`),
  svg('Kepler’s solids nested between the spheres of the planets',nest(62)),
  svg('Faint lines coming in from every direction, none of them reaching the middle',rays(64,70,198,.55,11)),
  svg('A wheel in the middle of a wheel, full of eyes, and above it a throne with a figure of light',wheel(120,96,-12)+wheel(44,112,16)+'<rect x="180" y="50" width="40" height="62" rx="8" fill="#2c5be0" stroke="#a9c8ff"/><circle cx="200" cy="66" r="7" fill="#fff3dd"/><path d="M188 104q0 -28 12 -28t12 28z" fill="#ffd9a0"/><path d="M146 100a56 56 0 0 1 108 0" stroke="#ff9d86" stroke-width="5"/><path d="M152 101a50 50 0 0 1 96 0" stroke="#9fd0ff" stroke-width="5"/>'),
@@ -33,8 +34,8 @@ const arts=[
 ];
 // the ten lights with their names, for the panel
 const X=i=>[150+TEN[i][0]*88,22+(4-TEN[i][1])*74];
-const ten=`<svg class="ten" viewBox="0 0 300 352" role="img" aria-label="Ten lights joined by twenty-two paths. On the middle line, from the top: Crown, Beauty, Foundation, Kingdom. On the right: Wisdom, Mercy, Victory. On the left: Understanding, Strength, Splendor." fill="none"><path d="${PATHS.map(([a,b])=>`M${X(a)}L${X(b)}`).join('')}" stroke="#9fb2ff" stroke-opacity=".55" stroke-width="1.5"/>${TEN.map(([,,n],i)=>{const [x,y]=X(i),mid=i===5;return `<circle cx="${x}" cy="${y}" r="11" fill="${mid?'#ffc27a':'#dfe6ff'}"/><circle cx="${x}" cy="${y}" r="16" stroke="${mid?'#ffc27a':'#dfe6ff'}" stroke-opacity=".35"/><text x="${x}" y="${y+30}" text-anchor="middle" font-size="14.5" fill="#f3f1ff" stroke="#0c0f36" stroke-width="5" paint-order="stroke">${n}</text>`}).join('')}</svg>`;
-let h=fs.readFileSync('src/index.src.html','utf8').replace('<!--ten-->',ten);arts.forEach((a,i)=>{h=h.replace(`<!--art${i}-->`,a)});
+const ten=`<svg class="ten" viewBox="0 0 300 352" role="img" aria-label="Ten lights joined by twenty-two paths. On the middle line, from the top: Crown, Beauty, Foundation, Kingdom. On the right: Wisdom, Mercy, Victory. On the left: Understanding, Strength, Splendor." fill="none"><path d="${PATHS.map(([a,b])=>`M${X(a)}L${X(b)}`).join('')}" stroke="#9fb2ff" stroke-opacity=".55" stroke-width="1.5"/>${TEN.map(([,,n],i)=>{const [x,y]=X(i),mid=i===5;return `<circle cx="${x}" cy="${y}" r="11" fill="${mid?'#ffc27a':'#dfe6ff'}"/><circle cx="${x}" cy="${y}" r="16" stroke="${mid?'#ffc27a':'#dfe6ff'}" stroke-opacity=".35"/>${['stroke="#0c0f36" stroke-width="5"','fill="#f3f1ff"'].map(k=>`<text x="${x}" y="${y+30}" text-anchor="middle" font-size="14.5" ${k}>${n}</text>`).join('')}`}).join('')}</svg>`;
+let h=fs.readFileSync('src/index.src.html','utf8').replace('<!--ten-->',ten).replace('<!--name-->',`<svg class="name" viewBox="0 -610 ${NAME[0].all} 620" role="img" aria-label="The Name of God in four Hebrew letters: yod, he, vav, he" fill="#ffd9a0">${NAME.map(l=>`<path transform="translate(${l.x} 0) scale(1 -1)" d="${l.d}"/>`).join('')}</svg>`);arts.forEach((a,i)=>{h=h.replace(`<!--art${i}-->`,a)});
 const out=await build({entryPoints:['src/scene/main.js'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'none',plugins:[{name:'glsl',setup(b){
   // the shaders are plain text to the bundler: take out their comments and line starts, which the browser doesn't need
   b.onLoad({filter:/src\/scene\/.*\.js$/},a=>({contents:fs.readFileSync(a.path,'utf8').replace(/`[^`]*void main\(\)[^`]*`/g,t=>t.replace(/[ \t]*\/\/[^\n]*/g,'').replace(/\n[ \t]+/g,'\n')),loader:'js'}))}}]});
