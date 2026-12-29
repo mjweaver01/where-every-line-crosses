@@ -64,20 +64,23 @@ export function particles(scene, { ratio, small, kinds, threadPts, flames }) {
   pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PN * 3), 3)); pg.setAttribute('id', new THREE.BufferAttribute(ids, 1)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 4));
   const cloud = new THREE.Points(pg, mat(PART_V, PART_F, { tp: { value: tex(dp) }, tc: { value: tex(dc) }, pa: { value: 0 }, pb: { value: 1 }, pf: { value: 0 }, alpha: { value: 1 }, size: { value: .05 }, col: { value: [1, 1, 1] } })); cloud.frustumCulled = false; cloud.renderOrder = 7; scene.add(cloud);
 
-  // the strand of life rises along the lower arm
-  const helix = new THREE.Group(); scene.add(helix); const y0 = -14.5, y1 = -1.7;
-  const hx = (t, k) => { const y = lerp(y0, y1, t), r = 1.05 * (1 - .78 * ease((t - .6) / .4)), a = t * 15 + k * Math.PI; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  // the strand of life stands whole in the middle, where the threads are heading, and gives way there to the upright of the cross
+  const helix = new THREE.Group(); scene.add(helix); const HALF = 5.6;
+  const near = t => ease(Math.min(t, 1 - t) / .16);                                 // 0 at either end of the strand, 1 along the rest of it
+  const hx = (t, k) => { const r = .98 * lerp(.5, 1, near(t)), a = (t - .5) * 15 + k * Math.PI; return [Math.cos(a) * r, lerp(-HALF, HALF, t), Math.sin(a) * r]; };
   const bp = [], bd = [], rung = [], back = []; const bead = (p, r, c, l) => { bp.push(...p); bd.push(r, c, l); };
-  const NB = small ? 150 : 230; for (let j = 0; j < NB; j++) for (const k of [0, 1]) { const t = j / NB; bead(hx(t, k), .118 * (1 - .45 * t), k, .45 + .55 * t); if (j) back.push([hx((j - 1) / NB, k), hx(t, k), 0, 0, .5, .5 + .5 * t]); }
-  for (let j = 1; j < 48; j++) { const t = j / 49, a = hx(t, 0), b = hx(t, 1), m = a.map((x, k) => (x + b[k]) / 2); rung.push([a, m, 0, 0, 0, .3 + .5 * t], [m, b, 0, 0, 1, .3 + .5 * t]); for (const u of [.25, .42, .58, .75]) bead(a.map((x, k) => lerp(x, b[k], u)), .062 * (1 - .4 * t), u < .5 ? .25 : .75, .4 + .5 * t); }
+  const NB = small ? 150 : 230; for (let j = 0; j < NB; j++) for (const k of [0, 1]) { const t = j / NB; const n = near(t); bead(hx(t, k), .1 * lerp(.6, 1, n), k, lerp(.45, 1, n)); if (j) back.push([hx((j - 1) / NB, k), hx(t, k), 0, 0, .5, lerp(.4, 1, n)]); }
+  for (let j = 1; j < 48; j++) { const t = j / 49, n = near(t), a = hx(t, 0), b = hx(t, 1), m = a.map((x, k) => (x + b[k]) / 2); rung.push([a, m, 0, 0, 0, lerp(.3, .7, n)], [m, b, 0, 0, 1, lerp(.3, .7, n)]); for (const u of [.25, .42, .58, .75]) bead(a.map((x, k) => lerp(x, b[k], u)), .052 * lerp(.7, 1, n), u < .5 ? .25 : .75, lerp(.4, .85, n)); }
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bp), 3)); bg.setAttribute('bd', new THREE.BufferAttribute(new Float32Array(bd), 3));
   const beads = new THREE.Points(bg, mat(BEAD_V, BEAD_F, { alpha: { value: 0 }, ca: { value: lin('#ff6a4a', 1.2) }, cb: { value: lin('#ffb84a', 1.2) }, lamp: { value: V(0, 0, 0) } }, { depthWrite: true })); beads.frustumCulled = false; beads.renderOrder = 4.8;
   const rungs = lines(rung, ratio, { col: '#ffd2a4', width: .024, cap: 0, maxW: 3, power: .8 }), glint = lines(back, ratio, { col: '#ffb08a', width: .012, cap: 0, maxW: 2, power: 2, order: 5 }); helix.add(rungs, beads, glint);
   return {
-    frame(ps, alpha, col, th, ga, s, t, cam, tall) {
+    frame(ps, alpha, col, th, ga, s, t, cam) {
       ps = Math.min(Math.max(ps, 0), 6.9999); const u = cloud.material.uniforms; u.pa.value = Math.floor(ps); u.pb.value = Math.floor(ps) + 1; u.pf.value = ps - Math.floor(ps); u.alpha.value = alpha; u.col.value = col;
-      const ha = th * (1 - ease((s - 5.3) / .16)); helix.visible = ha > .004 && s > 1; if (!helix.visible) return;
-      helix.rotation.y = t * .3; helix.position.set(lerp(tall ? 2.2 : -.7, 0, ga), lerp(-2.6, 0, ga), 0); helix.scale.setScalar(lerp(.66, 1, ga)); beads.material.uniforms.lamp.value.set(0, 0, 0).applyMatrix4(cam.matrixWorldInverse); set(beads, 'alpha', ha); beads.material.depthWrite = ha > .7; set(rungs, 'alpha', ha * .7); set(glint, 'alpha', ha * .5);
+      const ha = th * ease((s - 2.99) / .12) * (1 - ease((s - 5.31) / .13)); helix.visible = ha > .004 && s > 1; if (!helix.visible) return;
+      // centred on the point where the threads will cross; as they are gathered in it takes the length and the place of the upright
+      helix.rotation.y = t * .3; helix.position.y = -.5 * UNIT * ga; helix.scale.set(lerp(1, .85, ga), lerp(1, 2 * UNIT / HALF, ga), lerp(1, .85, ga));
+      const lamp = beads.material.uniforms.lamp.value.set(0, 0, 0).applyMatrix4(cam.matrixWorldInverse); lamp.x -= 5; lamp.y += 5; lamp.z += 8; set(beads, 'alpha', ha); beads.material.depthWrite = ha > .7; set(rungs, 'alpha', ha * .7); set(glint, 'alpha', ha * .5);
     }
   };
 }

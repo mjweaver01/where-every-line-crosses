@@ -43,29 +43,31 @@ export function build(tallQ) {
 
   // ----- words that sit in the scene -----
   const layer = document.getElementById('labels'), tags = [], wp = V(0, 0, 0);
-  const tag = (text, where, vis, cls = '') => { const el = document.createElement('span'); el.textContent = text; el.className = cls; layer.append(el); tags.push({ el, where, vis }); };
+  const tag = (text, where, vis, cls = '') => { const el = document.createElement('span'); el.textContent = text; el.className = cls; layer.append(el); tags.push({ el, where, vis, voice: cls === 'voice' }); };
   const NAMES = { fire: 'Fire', air: 'Air', water: 'Water', earth: 'Earth', whole: 'The whole' };
   for (const k of stones.kinds) { const o = ORDER[k.id] * .02, p = k.at.clone().add(V(0, -1.28, 0)); tag(NAMES[k.id], () => p, appear(1.12 + o, 1.22 + o, 1.78, 1.86)); }
   sky.planets.forEach(p => tag(p.name, () => p.dot.getWorldPosition(wp), appear(2.62, 2.68, 2.8, 2.88), 'low'));
   // each whisper hangs at the end of a thread that has not arrived
-  const spots = tallQ.matches ? [[-3.2, 6.6, 0], [3.7, 4.1, 0], [-3.6, 1.7, 0], [3.6, -1.2, 0], [-2.9, -3.8, 0]] : [[-3.6, 7, 0], [5, 4.8, 0], [-4.3, 2.3, 0], [4.6, -.3, 0], [4.6, -5.4, 0]];
+  const spots = tallQ.matches ? [[-5, 6.4, 0], [5, 4, 0], [-5, 1.4, 0], [5, -1.2, 0], [-5, -3.9, 0]] : [[-4.4, 6.4, 0], [5, 4.6, 0], [-4.6, 1.2, 0], [5, -.6, 0], [4.8, -5.6, 0]];
   document.querySelectorAll('#whispers li').forEach((li, i) => { if (!spots[i]) return; const [x, y, z] = spots[i]; tag(li.querySelector('q').textContent, () => wp.set(x, y + Math.sin(U.time.value * .3 + i) * .15, z), appear(3.2 + i * .05, 3.32 + i * .05, 3.78, 3.88), 'voice'); });
   [['Height', .24, 1.62], ['Depth', .42, -2.05], ['Breadth', -1.42, .27], ['Length', 1.42, .27]].forEach(([n, x, y]) => tag(n, () => wp.set(x * UNIT, y * UNIT, 0), appear(5.5, 5.58, 5.8, 5.88)));
 
   // ---------- one frame ----------
-  let W = 1, Hh = 1, tall = tallQ.matches, yaw = 0, pitch = 0, vy = 0, dragging = false, panelBox = null;
+  let W = 1, Hh = 1, tall = tallQ.matches, room = [.6, .6], yaw = 0, pitch = 0, vy = 0, dragging = false, panelBox = null;
   const pos = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), sph = new THREE.Spherical(), heart = new THREE.Vector2();
   function size() {
     W = innerWidth; Hh = canvas.clientHeight || innerHeight; tall = tallQ.matches;
     gl.setPixelRatio(ratio); gl.setSize(W, Hh, false); const w = Math.round(W * ratio), h = Math.round(Hh * ratio);
-    U.res.value.set(w, h); film.size(w, h); land_.size(w, h);
+    U.res.value.set(w, h); for (const l of tags) l.w = 0;
+    room = [...document.querySelectorAll('#s3 .words,#s5 .words')].map(e => clamp(e.offsetTop / Hh, .36, .8)); film.size(w, h); land_.size(w, h);
   }
   const mul = (c, k) => c.map(x => x * k), mix = (a, b, t) => a.map((x, i) => lerp(x, b[i], t));
   function frame(s, t) {
     U.time.value = t; gl.info.reset();
     const g = k => T[k](s);
     // camera: the picture sits beside the words on a wide screen and above them on a tall one
-    const short = clamp((760 - Hh) / 400), lift = tall ? g('lift') + short * .27 : 0, shift = tall ? 0 : g('shift'), asp = W / Hh;
+    // from the whispers to the cross, the middle of the picture is the middle of the space beside the words, or above them
+    const beside = clamp(.03 + 193 / W, .1, .2), short = clamp((760 - Hh) / 400), lift = tall ? lerp(g('lift') + short * .27, .5 - room[s < 4.5 ? 0 : 1] / 2, g('above')) : 0, shift = tall ? 0 : lerp(g('shift'), beside, g('between')), asp = W / Hh;
     const need = tall ? .93 / Math.min(asp, .93) * (asp > .75 ? 1.25 : 1) * g('back') * (1 + short * .8) : Math.max(1, .5 / (.34 * asp)) * g('wide');
     cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * need) * 180 / Math.PI; cam.aspect = asp;
     pos.set(...g('cam')); aim.set(...g('aim'));
@@ -89,7 +91,7 @@ export function build(tallQ) {
     const su = g('sun'); sun.visible = su > .01; set(sun, 'alpha', Math.min(su, 1.3)); set(sun, 'size', 2.2 * su + .5); set(sun, 'col', g('sunCol')); set(sun, 'rays', lerp(1, .22, la)); sun.position.set(0, -1.35 * ey * wh, 0);
     const th = g('threads'), ga = g('gather'); threads.visible = th > .004; set(threads, 'alpha', th); set(threads, 'reveal', g('reach')); const sq = lerp(1, .85, ga); threads.scale.set(sq, sq, lerp(1, .1, ga));
     const dusk = g('dusk'), slim = g('slim'), bo = g('body'); wood.pose(wood.body, bo, dusk, slim, shr); wood.pose(image, bo * dy * ease((g('fold') - .6) / .4), dusk, slim, shr); wood.light(g('arms'));
-    folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol'), th, ga, s, t, cam, tall);
+    folk.frame(g('hands')); dust.frame(g('parts'), g('partA'), g('partCol'), th, ga, s, t, cam);
 
     // draw: the soft sky small, the scene in full, then the finish
     const c = tmp.set(0, sun.position.y, 0).project(cam); heart.set(c.x * .5 + .5, c.y * .5 + .5);
@@ -100,7 +102,8 @@ export function build(tallQ) {
     // words
     for (const l of tags) {
       const v = l.vis(s); if (v < .01) { if (l.on) { l.el.style.opacity = 0; l.on = false; } continue; }
-      const c = tmp.copy(l.where()).project(cam), x = (c.x * .5 + .5) * W, y = (-c.y * .5 + .5) * Hh, w = l.w || (l.w = l.el.offsetWidth / 2);
+      const c = tmp.copy(l.where()).project(cam), y = (-c.y * .5 + .5) * Hh, w = l.w || (l.w = l.el.offsetWidth / 2); let x = (c.x * .5 + .5) * W;
+      if (l.voice) x = tall ? clamp(x, w + 8, W - w - 8) : clamp(x, (panelBox ? panelBox.right : 0) + 14 + w, W - 58 - w);
       const hit = panelBox && x + w > panelBox.left - 12 && x - w < panelBox.right + 12 && y > panelBox.top - 18 && y < panelBox.bottom + 12;
       l.on = true; l.el.style.opacity = c.z > 1 || hit || x - w < 6 || x + w > W - (tall ? 6 : 56) || y < 14 ? 0 : v; l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
     }
