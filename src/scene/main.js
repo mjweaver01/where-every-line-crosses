@@ -52,6 +52,7 @@ if (engine) {
   engine.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('live'); root.classList.add('flat'); dead = true; });
   var dirty = true, dead = false, s = where(), time = 20, last = performance.now(), lastS = -1, slow = 0, count = 0;
   engine.frame(s, time); root.classList.add('live');
+  document.fonts?.ready.then(() => { engine.size(); dirty = true; });                // the words change height when their own letters arrive
   const tick = now => {
     if (dead) return; requestAnimationFrame(tick);
     const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; let goal = where();
