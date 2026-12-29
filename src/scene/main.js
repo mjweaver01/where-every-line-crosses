@@ -1,7 +1,7 @@
 // Starts the 3D scene and ties it to the page: scroll, keys, links, the pause button and reduced motion.
 // Where 3D can't run, the page keeps its still pictures (the class "flat").
 import { build } from './engine.js';
-import { STILLS, STOPS, clamp } from './story.js';
+import { STILLS, STOPS, clamp, appear } from './story.js';
 
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,12 +38,18 @@ const jump = () => { const m = /^#at-(\d+)$/.exec(location.hash); if (m) scrollT
 jump(); addEventListener('hashchange', jump);
 // Each part's words come up out of the scene as they arrive and sink back into it as they leave, so that two parts never
 // stand on the screen together and nothing slides under the pause button.
-const panels = parts.map(p => p.querySelector('.stick')), end = document.querySelector('#last p');
+// On a tall screen the last lines of a part also wait until they have risen past the buttons at the foot of the screen.
+const panels = parts.map(p => p.querySelector('.stick')), tails = panels.map(p => [...p.querySelectorAll('.words > :not(.verse)')].slice(-2)), end = document.querySelector('#last p');
 const fade = () => {
   const h = innerHeight;
   parts.forEach((p, i) => { const b = p.getBoundingClientRect(), o = Math.min(i ? clamp((h * .56 - b.top) / (h * .4)) : 1, clamp(1 - (h - b.bottom) / (h * .42))); if (panels[i].o !== o) { panels[i].o = o; panels[i].style.opacity = o; panels[i].style.visibility = o ? '' : 'hidden'; } });
+  const p = panels[cur];
+  if (p) for (const t of tails[cur]) { const o = !engine || !tallQ.matches ? 1 : clamp((h - 46 - t.getBoundingClientRect().bottom) / 16); if (t.o !== o) { t.o = o; t.style.opacity = o === 1 ? '' : o; } }
   if (end) end.style.opacity = clamp((h * .6 - end.parentElement.getBoundingClientRect().top) / (h * .4));
 };
+// Verses that belong to a picture come and go with it.
+const verses = [...document.querySelectorAll('.verse')].map(el => ({ el, vis: appear(...el.dataset.at.split(' ').map(Number)) }));
+const speak = s => { for (const v of verses) { const o = v.vis(s); if (v.o !== o) { v.o = o; v.el.style.opacity = o; } } };
 let cur = -1;
 const mark = s => { const i = Math.min(parts.length - 1, Math.floor(s)); if (i !== cur) { cur = i; marks.forEach((a, j) => j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); } };
 
@@ -51,7 +57,7 @@ if (engine) {
   pauseB.hidden = false; engine.size(); addEventListener('resize', () => { engine.size(); dirty = true; });
   engine.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('live'); root.classList.add('flat'); dead = true; });
   var dirty = true, dead = false, s = where(), time = 20, last = performance.now(), lastS = -1, slow = 0, count = 0;
-  engine.frame(s, time); root.classList.add('live');
+  engine.frame(s, time); speak(s); root.classList.add('live');
   document.fonts?.ready.then(() => { engine.size(); dirty = true; });                // the words change height when their own letters arrive
   const tick = now => {
     if (dead) return; requestAnimationFrame(tick);
@@ -61,7 +67,7 @@ if (engine) {
     mark(where()); fade(); const turning = engine.turn(dt); if (!still) time += dt;
     if (still && !turning && !dirty && s === lastS) return;
     const box = parts[cur]?.querySelector('.words')?.getBoundingClientRect(); engine.setPanel(box);
-    engine.frame(s, time); lastS = s; dirty = false;
+    engine.frame(s, time); speak(s); lastS = s; dirty = false;
     // if a device can't keep up, draw fewer pixels
     if (raw < 200) { slow += raw > 26 ? 1 : 0; if (++count >= 60) { if (slow > 34) engine.slower(); slow = count = 0; } }
   };

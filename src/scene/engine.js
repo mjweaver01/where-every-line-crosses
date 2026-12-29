@@ -53,7 +53,7 @@ export function build(tallQ) {
   [['Height', .24, 1.62], ['Depth', .42, -2.05], ['Breadth', -1.42, .27], ['Length', 1.42, .27]].forEach(([n, x, y]) => tag(n, () => wp.set(x * UNIT, y * UNIT, 0), appear(5.5, 5.58, 5.8, 5.88)));
 
   // ---------- one frame ----------
-  let W = 1, Hh = 1, tall = tallQ.matches, room = [.6, .6], yaw = 0, pitch = 0, vy = 0, dragging = false, panelBox = null;
+  let W = 1, Hh = 1, tall = tallQ.matches, room = [.6, .6], mid = 0, yaw = 0, pitch = 0, vy = 0, dragging = false, panelBox = null;
   const pos = V(0, 0, 0), aim = V(0, 0, 0), tmp = V(0, 0, 0), sph = new THREE.Spherical(), heart = new THREE.Vector2();
   function size() {
     W = innerWidth; Hh = canvas.clientHeight || innerHeight; tall = tallQ.matches;
@@ -75,6 +75,8 @@ export function build(tallQ) {
     sph.theta -= yaw * lk + .012 * Math.sin(t * .13); sph.phi = clamp(sph.phi - pitch * lk + .008 * Math.sin(t * .17 + 1), .15, 2.9); pos.copy(aim).add(tmp.setFromSpherical(sph));
     cam.position.copy(pos); cam.lookAt(aim); cam.setViewOffset(W, Hh, -shift * W, lift * Hh, W, Hh); cam.updateMatrixWorld();
     U.eye.value.copy(pos); U.px.value = Hh * ratio / Math.tan(cam.fov * Math.PI / 360) / 2;
+
+    if (mid !== (mid = Math.round((.5 + shift) * 200) / 2)) document.documentElement.style.setProperty('--mid', mid + 'vw');
 
     // the light that surrounds everything follows the sky
     const top = g('top'), bot = g('bot'), glow = g('glow'), la = g('land'), dy = g('day'), city_ = g('gold');
