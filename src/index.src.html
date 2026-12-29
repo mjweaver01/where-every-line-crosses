@@ -55,8 +55,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff8f86;outline-offset:3p
 #rail [aria-current] i{background:currentColor;scale:1.45}
 #rail b{position:absolute;right:44px;white-space:nowrap;font:500 16px/1 var(--text);padding:8px 12px;background:rgb(var(--veil)/.86);opacity:0;pointer-events:none;transition:opacity .2s}
 #rail a:hover b,#rail a:focus-visible b{opacity:1}
-#pause{position:fixed;z-index:4;right:max(2vw,20px);bottom:14px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.75;cursor:pointer}
-#pause:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+#controls{position:fixed;z-index:4;right:max(2vw,20px);bottom:14px;display:grid;justify-items:end}
+#controls button{min-height:44px;white-space:nowrap;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.75;cursor:pointer}
+#controls button:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 footer{position:relative;z-index:5;background:#fbeae0;color:#1d1535;padding:clamp(48px,7vw,96px) max(6vw,20px)}
 footer>div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 7vw;max-width:1180px;margin:auto}
 footer h2{font-size:clamp(32px,3.4vw,46px)}
@@ -78,7 +79,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   #labels .voice{font-size:18px;max-width:min(8.4em,38vw)}
   .live .verse{left:50%;bottom:auto;top:12px;width:min(21em,calc(100vw - 32px));font-size:17px;line-height:1.2}.verse cite{font-size:14px;margin-top:1px}
   footer>div{grid-template-columns:minmax(0,1fr)}
-  #rail{display:none}
+  #rail{display:none}#controls{display:flex;gap:22px}
 }
 @media (max-height:760px) and (max-width:820px) and (max-aspect-ratio:4/3){#labels .voice{font-size:16px}}
 @media (max-width:340px){#labels .voice{font-size:15px}}
@@ -89,7 +90,8 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 /* a phone on its side: words and picture stay side by side */
 @media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:20px}.words,#s0 .words{width:min(100%,40vw)}#labels .voice{font-size:15px}body{font-size:15.5px;line-height:1.36}h1{font-size:40px}h2{font-size:27px}.sub{font-size:19px;margin-top:8px}p{margin-top:8px}blockquote{margin-top:10px;font-size:17px}blockquote cite,.hint{font-size:14px}.down{min-height:44px;margin-top:14px}#rail{display:none}}
 /* no 3D here: the same story in still drawings */
-.flat #scene,.flat #labels,.flat #pause{display:none}
+.flat #scene,.flat #labels,.flat #controls,.tune{display:none}
+.sings:not(.flat) .tune{display:block}
 .flat main section{height:auto!important}.flat .hint{display:none}
 .flat .stick,.flat #last{position:relative;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;padding-block:clamp(48px,8vw,110px);background:var(--bg,#101c66)}
 .flat .still{display:block;width:100%;max-width:560px;height:auto;justify-self:center}
@@ -126,6 +128,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <h2>A beautiful pattern is not yet the truth</h2>
   <p>Kepler nested the five solids between the planets and thought he had seen God’s plan. The sky did not fit. Later, eight minutes of arc made him give up the circles too.</p>
   <p>The whisper is real. But we can mishear it.</p>
+  <p class="tune">Kepler wrote each planet a tune, too.</p>
   <blockquote>“…these eight minutes alone will lead us along a path to the reform of the whole of Astronomy.”<cite>Kepler, <i>Astronomia nova</i>, chapter 19</cite></blockquote>
 </div><!--art2--></div></section>
 
@@ -183,17 +186,20 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
     <li>Scripture is from the King James Version: Genesis 28:12, Job 26:14, Psalm 19:4, Ezekiel 1:16, 18 and 26, John 1:51 and 12:32, Acts 17:23 and 28, Romans 9:2 to 5 and 11:36, Ephesians 3:18 to 19, Revelation 5:6, 21:16 to 23 and 22:2.</li>
     <li>Plato, <i>Timaeus</i> 36b and 55c, translated by Benjamin Jowett. <a href="https://www.gutenberg.org/cache/epub/1572/pg1572.txt">Read the Timaeus</a></li>
     <li>Johannes Kepler, <i>Astronomia nova</i> (1609) and <i>Conversation with the Sidereal Messenger</i> (1610), translated by J. V. Field. <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Kepler/quotations/">Read the quotations</a></li>
+    <li>Kepler, <i>Harmonices Mundi</i> (1619), book V, chapters 6 and 7, for the planets’ tunes and their chord. <a href="https://sacred-texts.com/astro/how/how07.htm">Read the tunes</a></li>
     <li>Augustine, <i>On Christian Doctrine</i> II.18</li>
     <li>Justin Martyr, <i>First Apology</i> 60. <a href="https://logoslibrary.org/justin/apology1/60.html">Read the chapter</a></li>
     <li>Gregory of Nyssa, <i>The Great Catechism</i> 32</li>
     <li>Athanasius, <i>On the Incarnation</i> 25</li>
     <li>Blaise Pascal, <i>Pensées</i> 555, translated by W. F. Trotter</li>
+    <li>G. K. Chesterton, <i>Orthodoxy</i> (1908), chapter 2</li>
   </ul>
 </div>
 <div>
   <h2>About the pictures</h2>
   <p>The nested solids keep Kepler’s own order and proportions. The ellipses are drawn far more stretched than the real orbits, so that you can see them.</p>
   <p>The ring of light on the first screen is our own picture. No scripture names that shape. It stands for Romans 11:36, and it opens at the cross because a circle closes and a cross does not.</p>
+  <p>In the music, each planet’s notes are Kepler’s, and so is the chord of all six at the cross. The speeds, the sound and the way the voices come in are ours. Kepler meant this music for the mind, not the ear.</p>
   <p>DNA is not Jacob’s ladder. That is a likeness we drew. But Jesus does take the ladder in Jacob’s dream for himself.</p>
   <p>Plato was not writing about the cross. Finding it in his X is Justin’s reading, and a Christian one.</p>
   <p>Six squares laid out as a cross do fold up into a cube. Using that to carry the cross into the city is a picture, and not a proof.</p>
@@ -205,7 +211,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <nav id="rail" aria-label="Parts">
 <a href="#s0" aria-label="Beginning"><i></i><b>Beginning</b></a><a href="#s1" aria-label="Found, not made"><i></i><b>Found, not made</b></a><a href="#s2" aria-label="A beautiful pattern"><i></i><b>A beautiful pattern</b></a><a href="#s3" aria-label="How small a whisper"><i></i><b>How small a whisper</b></a><a href="#s4" aria-label="The crossing"><i></i><b>The crossing</b></a><a href="#s5" aria-label="The cross"><i></i><b>The cross</b></a><a href="#s6" aria-label="Two hands"><i></i><b>Two hands</b></a><a href="#s7" aria-label="The Lamb in the midst"><i></i><b>The Lamb in the midst</b></a>
 </nav>
-<button id="pause" type="button" hidden>Pause motion</button>
+<div id="controls"><button id="music" type="button" hidden>Play music</button><button id="pause" type="button" hidden>Pause motion</button></div>
 <script type="module">
 /*scene*/</script>
 </body>

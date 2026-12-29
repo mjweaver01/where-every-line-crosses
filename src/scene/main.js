@@ -1,6 +1,7 @@
 // Starts the 3D scene and ties it to the page: scroll, keys, links, the pause button and reduced motion.
 // Where 3D can't run, the page keeps its still pictures (the class "flat").
 import { build } from './engine.js';
+import { music } from './music.js';
 import { STILLS, STOPS, clamp, appear } from './story.js';
 
 const root = document.documentElement;
@@ -33,6 +34,12 @@ addEventListener('keydown', e => {
 const showPause = () => { pauseB.textContent = still ? 'Play motion' : 'Pause motion'; pauseB.setAttribute('aria-pressed', still); };
 pauseB.addEventListener('click', () => { still = !still; showPause(); }); calm.addEventListener('change', () => { still = calm.matches; showPause(); }); showPause();
 
+// the planets' music: off until it is asked for, and stopped by its own button or by pausing the motion
+const musicB = document.getElementById('music'), tunes = engine && music(() => s, tallQ.matches);
+const showMusic = () => { musicB.textContent = tunes?.on ? 'Stop music' : 'Play music'; };
+musicB.addEventListener('click', () => { tunes.set(!tunes.on); showMusic(); });
+pauseB.addEventListener('click', () => { if (still) { tunes?.set(false); showMusic(); } });
+
 // a link ending in #at-450 opens the page at s = 4.50
 const jump = () => { const m = /^#at-(\d+)$/.exec(location.hash); if (m) scrollTo(0, spot(m[1] / 100)); };
 jump(); addEventListener('hashchange', jump);
@@ -54,8 +61,8 @@ let cur = -1;
 const mark = s => { const i = Math.min(parts.length - 1, Math.floor(s)); if (i !== cur) { cur = i; marks.forEach((a, j) => j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); } };
 
 if (engine) {
-  pauseB.hidden = false; engine.size(); addEventListener('resize', () => { engine.size(); dirty = true; });
-  engine.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('live'); root.classList.add('flat'); dead = true; });
+  pauseB.hidden = false; musicB.hidden = !tunes; if (tunes) root.classList.add('sings'); engine.size(); addEventListener('resize', () => { engine.size(); dirty = true; });
+  engine.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('live'); root.classList.add('flat'); dead = true; tunes?.set(false); });
   var dirty = true, dead = false, s = where(), time = 20, last = performance.now(), lastS = -1, slow = 0, count = 0;
   engine.frame(s, time); speak(s); root.classList.add('live');
   document.fonts?.ready.then(() => { engine.size(); dirty = true; });                // the words change height when their own letters arrive
